@@ -168,9 +168,7 @@ export default function App() {
         <LanguageSwitch />
         <h1 className="hero__title">
           <span className="hero__name">SmallerIsBetter</span>
-          <span className="hero__emoji" aria-hidden="true">
-            🤏
-          </span>
+          <img className="hero__emoji" src="./pinch.svg" alt="" width="128" height="128" />
         </h1>
         <p className="hero__lead">{t.hero.lead}</p>
         <p className="privacy">{t.hero.privacy}</p>

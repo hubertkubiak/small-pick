@@ -131,8 +131,8 @@ img {
 }
 
 .hero__emoji {
-  font-size: 0.9em;
-  letter-spacing: 0;
+  width: 1.1em;
+  height: 1.1em;
 }
 
 .hero__lead {

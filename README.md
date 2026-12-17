@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="public/favicon.svg" width="88" height="88" alt="" />
+<img src="public/pinch.svg" width="96" height="96" alt="" />
 
 # SmallerIsBetter
 
@@ -33,6 +33,7 @@ that fits the limit, at the highest quality that still fits.
 - [Project structure](#project-structure)
 - [Tests](#tests)
 - [Limitations](#limitations)
+- [Credits](#credits)
 
 ## Features
 
@@ -174,3 +175,7 @@ Out of scope for version 1:
 - processing in a Web Worker.
 
 Very large images can exceed the browser's canvas size limit. The app then shows a message on that photo and carries on with the rest.
+
+## Credits
+
+The pinching hand graphic is [🤏 from Noto Emoji](https://github.com/googlefonts/noto-emoji/tree/main/2D/svg) by Google, licensed under the [Apache License 2.0](public/licenses/noto-emoji.txt).
