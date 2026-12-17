@@ -2,22 +2,22 @@
 
 <img src="public/favicon.svg" width="88" height="88" alt="" />
 
-# Kilotuck
+# SmallerIsBetter
 
 **Shrink a photo to a target file size, losing as little quality as possible.**
 
 Got a 15 MB photo and a form that only accepts 10 MB? Type `10` and download a file<br />
 that fits the limit, at the highest quality that still fits.
 
-[![Deploy](https://github.com/hubertkubiak/kilotuck/actions/workflows/deploy.yml/badge.svg)](https://github.com/hubertkubiak/kilotuck/actions/workflows/deploy.yml)
+[![Deploy](https://github.com/hubertkubiak/smallerisbetter/actions/workflows/deploy.yml/badge.svg)](https://github.com/hubertkubiak/smallerisbetter/actions/workflows/deploy.yml)
 ![React 19](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white)
 ![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)
 ![No compression libraries](https://img.shields.io/badge/compression-no%20libraries-0f7b4f)
 
-### [▶ Open the app](https://hubertkubiak.github.io/kilotuck/)
+### [▶ Open the app](https://hubertkubiak.github.io/smallerisbetter/)
 
-<img src="docs/screenshot.jpg" width="720" alt="Kilotuck: two photos compressed from 17.2 MB and 10.3 MB to just under 5 MB each" />
+<img src="docs/screenshot.jpg" width="720" alt="SmallerIsBetter: two photos compressed from 17.2 MB and 10.3 MB to just under 5 MB each" />
 
 </div>
 
@@ -98,8 +98,8 @@ Every recalculation starts from the original, never from a previously compressed
 Requires [Node.js](https://nodejs.org/) LTS.
 
 ```bash
-git clone https://github.com/hubertkubiak/kilotuck.git
-cd kilotuck
+git clone https://github.com/hubertkubiak/smallerisbetter.git
+cd smallerisbetter
 npm install
 npm run dev
 ```
@@ -120,7 +120,7 @@ On every push to `main`, the [`.github/workflows/deploy.yml`](.github/workflows/
 
 One-time setup in the repository: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 
-Vite uses a relative base path (`base: './'`), so the same build works at `https://<user>.github.io/kilotuck/`, on a custom domain and on any other static host.
+Vite uses a relative base path (`base: './'`), so the same build works at `https://<user>.github.io/smallerisbetter/`, on a custom domain and on any other static host.
 
 ## Project structure
 

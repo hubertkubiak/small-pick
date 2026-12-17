@@ -166,7 +166,7 @@ export default function App() {
     <div className="app">
       <header className="hero">
         <LanguageSwitch />
-        <h1 className="hero__title">Kilotuck</h1>
+        <h1 className="hero__title">SmallerIsBetter</h1>
         <p className="hero__lead">{t.hero.lead}</p>
         <p className="privacy">{t.hero.privacy}</p>
       </header>
