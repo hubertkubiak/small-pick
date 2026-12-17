@@ -1,6 +1,7 @@
 import { useRef, useState, type DragEvent } from 'react';
 import { useI18n } from '../i18n/LanguageContext';
 import { ACCEPT_ATTRIBUTE } from '../lib/format';
+import { isNativeApp } from '../lib/platform';
 
 interface Props {
   onFiles: (files: File[]) => void;
@@ -37,7 +38,7 @@ export default function DropZone({ onFiles }: Props) {
         <circle cx="17" cy="20" r="3.5" />
         <path d="m9 35 10-10 7 7 5-5 9 9" />
       </svg>
-      <p className="dropzone__title">{t.dropZone.title}</p>
+      <p className="dropzone__title">{isNativeApp() ? t.dropZone.titleApp : t.dropZone.title}</p>
       <p className="dropzone__hint">{t.dropZone.hint}</p>
       <button
         type="button"
@@ -47,7 +48,7 @@ export default function DropZone({ onFiles }: Props) {
           inputRef.current?.click();
         }}
       >
-        {t.dropZone.button}
+        {isNativeApp() ? t.dropZone.buttonApp : t.dropZone.button}
       </button>
       <input
         ref={inputRef}

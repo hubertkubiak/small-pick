@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { useI18n } from '../i18n/LanguageContext';
 import { formatDimensions, outputFileName } from '../lib/format';
+import { isNativeApp, saveOrShare } from '../lib/platform';
 import type { PhotoItem } from '../types';
 
 interface Props {
@@ -9,6 +11,8 @@ interface Props {
 
 export default function PhotoCard({ item, onRemove }: Props) {
   const { t, fmt } = useI18n();
+  const [sharing, setSharing] = useState(false);
+  const [shareFailed, setShareFailed] = useState(false);
   const { file, result, status } = item;
   const downloadName = status === 'skipped' ? file.name : outputFileName(file.name, t.fileSuffix);
   const resized =
@@ -67,11 +71,33 @@ export default function PhotoCard({ item, onRemove }: Props) {
 
         {item.stale && <p className="card__stale">{t.card.stale}</p>}
 
+        {shareFailed && <p className="card__message">{t.card.shareError}</p>}
+
         <div className="card__actions">
-          {result && (
+          {result && !isNativeApp() && (
             <a className="button button--primary button--small" href={result.url} download={downloadName}>
               {t.card.download}
             </a>
+          )}
+          {result && isNativeApp() && (
+            <button
+              type="button"
+              className="button button--primary button--small"
+              disabled={sharing}
+              onClick={async () => {
+                setSharing(true);
+                setShareFailed(false);
+                try {
+                  await saveOrShare(result.blob, downloadName);
+                } catch {
+                  setShareFailed(true);
+                } finally {
+                  setSharing(false);
+                }
+              }}
+            >
+              {t.card.saveOrShare}
+            </button>
           )}
           <button
             type="button"

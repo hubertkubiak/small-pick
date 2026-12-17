@@ -22,7 +22,8 @@ export interface Messages {
   langName: string;
   meta: { title: string; description: string };
   hero: { lead: string; privacy: string };
-  dropZone: { title: string; hint: string; button: string };
+  /** `*App` variants are used in the Android app, where nothing can be dropped. */
+  dropZone: { title: string; titleApp: string; hint: string; button: string; buttonApp: string };
   settings: {
     limitLabel: string;
     limitEmpty: string;
@@ -48,6 +49,8 @@ export interface Messages {
     quality: (quality: number) => string;
     stale: string;
     download: string;
+    saveOrShare: string;
+    shareError: string;
     remove: string;
     removeLabel: (name: string) => string;
   };
@@ -80,8 +83,10 @@ const en: Messages = {
   },
   dropZone: {
     title: 'Drop photos here',
+    titleApp: 'Add photos',
     hint: 'JPEG, PNG or WebP',
     button: 'Choose photos from disk',
+    buttonApp: 'Choose photos',
   },
   settings: {
     limitLabel: 'Maximum file size',
@@ -115,6 +120,8 @@ const en: Messages = {
     quality: (q) => `quality ${q}`,
     stale: 'Settings have changed — click “Compress” to recalculate.',
     download: 'Download',
+    saveOrShare: 'Save or share',
+    shareError: 'Could not save the file. Try again.',
     remove: 'Remove',
     removeLabel: (name) => `Remove ${name}`,
   },
@@ -165,8 +172,10 @@ const pl: Messages = {
   },
   dropZone: {
     title: 'Upuść zdjęcia tutaj',
+    titleApp: 'Dodaj zdjęcia',
     hint: 'JPEG, PNG lub WebP',
     button: 'Wybierz zdjęcia z dysku',
+    buttonApp: 'Wybierz zdjęcia',
   },
   settings: {
     limitLabel: 'Maksymalny rozmiar pliku',
@@ -200,6 +209,8 @@ const pl: Messages = {
     quality: (q) => `jakość ${q}`,
     stale: 'Ustawienia się zmieniły — kliknij „Zmniejsz”, aby przeliczyć.',
     download: 'Pobierz',
+    saveOrShare: 'Zapisz lub udostępnij',
+    shareError: 'Nie udało się zapisać pliku. Spróbuj ponownie.',
     remove: 'Usuń',
     removeLabel: (name) => `Usuń ${name}`,
   },
