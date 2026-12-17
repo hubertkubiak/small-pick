@@ -197,12 +197,6 @@ export default function App() {
         <PhotoList items={state.items} onRemove={handleRemove} onClear={handleClear} />
       </main>
 
-      <footer className="footer">
-        <p>
-          Squeezel działa w całości w przeglądarce
-        </p>
-      </footer>
-
       <div className="visually-hidden" role="status" aria-live="polite">
         {announcement}
       </div>

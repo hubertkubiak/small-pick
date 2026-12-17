@@ -90,23 +90,6 @@ img {
   gap: 16px;
 }
 
-.footer {
-  margin-top: 40px;
-  text-align: center;
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-
-.footer p {
-  margin: 0;
-}
-
-.footer a {
-  color: var(--accent);
-  font-weight: 600;
-  text-underline-offset: 3px;
-}
-
 /* ---------- Buttons ---------- */
 
 .button {
@@ -637,8 +620,7 @@ img {
 }
 
 .notice__close:focus-visible,
-.dropzone:focus-visible,
-.footer a:focus-visible {
+.dropzone:focus-visible {
   outline: none;
   box-shadow: var(--focus);
 }
