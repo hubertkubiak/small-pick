@@ -199,7 +199,7 @@ export default function App() {
 
       <footer className="footer">
         <p>
-          Squeezel działa w całości w przeglądarce · <a href="https://github.com/hubertkubiak/squeezel">Kod źródłowy</a>
+          Squeezel działa w całości w przeglądarce
         </p>
       </footer>
 
