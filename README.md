@@ -4,98 +4,98 @@
 
 # Squeezel
 
-**Zmniejsz zdjęcie do zadanego rozmiaru pliku, tracąc jak najmniej jakości.**
+**Shrink a photo to a target file size, losing as little quality as possible.**
 
-Masz zdjęcie 15 MB, a formularz przyjmuje najwyżej 10 MB? Wpisz `10` i pobierz plik,<br />
-który mieści się w limicie, w najwyższej jakości, jaka się w nim mieści.
+Got a 15 MB photo and a form that only accepts 10 MB? Type `10` and download a file<br />
+that fits the limit, at the highest quality that still fits.
 
 [![Deploy](https://github.com/hubertkubiak/squeezel/actions/workflows/deploy.yml/badge.svg)](https://github.com/hubertkubiak/squeezel/actions/workflows/deploy.yml)
 ![React 19](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white)
 ![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)
-![Kompresja bez bibliotek](https://img.shields.io/badge/kompresja-bez%20bibliotek-0f7b4f)
+![No compression libraries](https://img.shields.io/badge/compression-no%20libraries-0f7b4f)
 
-### [▶ Otwórz aplikację](https://hubertkubiak.github.io/squeezel/)
+### [▶ Open the app](https://hubertkubiak.github.io/squeezel/)
 
-<img src="docs/screenshot.jpg" width="720" alt="Squeezel: dwa zdjęcia zmniejszone z 17,2 MB i 10,3 MB do niecałych 5 MB" />
+<img src="docs/screenshot.jpg" width="720" alt="Squeezel: two photos compressed from 17.2 MB and 10.3 MB to just under 5 MB each" />
 
 </div>
 
 ---
 
-## Spis treści
+## Contents
 
-- [Funkcje](#funkcje)
-- [Prywatność](#prywatność)
-- [Jak to działa](#jak-to-działa)
-- [Uruchomienie](#uruchomienie)
-- [Wdrożenie na GitHub Pages](#wdrożenie-na-github-pages)
-- [Struktura projektu](#struktura-projektu)
-- [Testy](#testy)
-- [Ograniczenia](#ograniczenia)
+- [Features](#features)
+- [Privacy](#privacy)
+- [How it works](#how-it-works)
+- [Getting started](#getting-started)
+- [Deploying to GitHub Pages](#deploying-to-github-pages)
+- [Project structure](#project-structure)
+- [Tests](#tests)
+- [Limitations](#limitations)
 
-## Funkcje
+## Features
 
 | | |
 |---|---|
-| 🎯 **Twardy limit** | Wynik nigdy nie przekracza podanego rozmiaru. 1 MB = 1 000 000 bajtów, więc plik zmieści się także tam, gdzie megabajt liczony jest jako 1 048 576 bajtów. |
-| 🔍 **Najwyższa możliwa jakość** | Wyszukiwanie binarne znajduje najwyższą jakość JPEG (50–100), przy której plik się mieści. Wystarcza 6 prób. |
-| 📐 **Wymiary bez zmian** | Domyślnie zmienia się tylko jakość. Zmniejszanie wymiarów włączasz osobną opcją, gdy sama jakość nie wystarcza. |
-| 🖼️ **Wiele zdjęć naraz** | Przeciągnij albo wybierz kilka plików. Są przetwarzane po kolei, żeby nie zapchać pamięci. |
-| ⚖️ **Przed i po** | Podgląd, rozmiar, wymiary i użyta jakość, np. `15,0 MB → 9,7 MB, jakość 93`. |
-| ✅ **Bez zbędnej pracy** | Zdjęcie, które już mieści się w limicie, zostaje bez zmian i pobierasz oryginał. |
-| 🌐 **Dwa języki** | Angielski (domyślny) i polski. Przełącznik EN / PL w rogu strony, wybór zapamiętywany w przeglądarce. Liczby i nazwy pobieranych plików dopasowują się do języka. |
-| 📱 **Telefon i komputer** | Działa od 360 px szerokości, ma tryb ciemny i obsługę z klawiatury. Zdjęcia z telefonu nie wychodzą obrócone. |
+| 🎯 **Hard limit** | The result never exceeds the size you set. 1 MB = 1,000,000 bytes, so the file also fits where a megabyte is counted as 1,048,576 bytes. |
+| 🔍 **Highest possible quality** | A binary search finds the highest JPEG quality (50–100) at which the file fits. Six attempts are enough. |
+| 📐 **Dimensions untouched** | By default only the quality changes. Reducing dimensions is a separate option for when quality alone is not enough. |
+| 🖼️ **Many photos at once** | Drag in or pick several files. They are processed one after another so memory does not run out. |
+| ⚖️ **Before and after** | Preview, file size, dimensions and the quality used, e.g. `15.0 MB → 9.7 MB, quality 93`. |
+| ✅ **No needless work** | A photo that already fits the limit is left unchanged and you download the original. |
+| 🌐 **Two languages** | English (default) and Polish. An EN / PL switch sits in the corner and the choice is remembered in the browser. Numbers and downloaded file names follow the language. |
+| 📱 **Phone and desktop** | Works from 360 px wide, has a dark mode and full keyboard support. Phone photos do not come out rotated. |
 
-Wejście: **JPEG, PNG, WebP**. Wyjście: zawsze **JPEG**.
+Input: **JPEG, PNG, WebP**. Output: always **JPEG**.
 
-## Prywatność
+## Privacy
 
 > [!NOTE]
-> Zdjęcia nigdy nie opuszczają urządzenia. Nie ma backendu, kont ani analityki.
-> Całą kompresję wykonuje przeglądarka przez Canvas API. Możesz to sprawdzić w karcie *Network*: nie pojawia się tam żadne zapytanie ze zdjęciem.
+> Photos never leave your device. There is no backend, no accounts and no analytics.
+> The browser does all the compression through the Canvas API. You can check this in the *Network* tab: no request ever carries a photo.
 
 > [!WARNING]
-> Zmniejszony plik nie zawiera danych EXIF (np. daty wykonania i lokalizacji). Dla prywatności to zaleta, ale jeśli potrzebujesz tych danych, zachowaj oryginał.
+> The compressed file does not contain EXIF data (such as the date taken and location). That is good for privacy, but keep the original if you need this data.
 
-## Jak to działa
+## How it works
 
 ```mermaid
 flowchart TD
-    A[Zdjęcie] --> B{Mieści się<br/>w limicie?}
-    B -- tak --> S[✅ Oryginał bez zmian]
-    B -- nie --> C[Dekodowanie<br/>z orientacją EXIF]
-    C --> D[Rysowanie na canvasie<br/>na białym tle]
-    D --> E[Wyszukiwanie binarne<br/>jakości 50–100]
-    E --> F{Coś się<br/>zmieściło?}
-    F -- tak --> G[✅ JPEG w najwyższej<br/>pasującej jakości]
-    F -- nie --> H{Zmniejszanie<br/>wymiarów włączone?}
-    H -- nie --> X[⚠️ Nie mieści się:<br/>podpowiedź dla użytkownika]
-    H -- tak --> I{Mniej niż<br/>5 prób?}
-    I -- tak --> J[Nowa skala] --> D
-    I -- nie --> X
+    A[Photo] --> B{Within<br/>the limit?}
+    B -- yes --> S[✅ Original, unchanged]
+    B -- no --> C[Decode with<br/>EXIF orientation]
+    C --> D[Draw on a canvas<br/>over a white background]
+    D --> E[Binary search<br/>for quality 50–100]
+    E --> F{Did anything<br/>fit?}
+    F -- yes --> G[✅ JPEG at the highest<br/>fitting quality]
+    F -- no --> H{Reducing dimensions<br/>allowed?}
+    H -- no --> X[⚠️ Does not fit:<br/>hint for the user]
+    H -- yes --> I{Fewer than<br/>5 attempts?}
+    I -- yes --> J[New scale] --> D
+    I -- no --> X
 ```
 
-1. **Pomijanie.** Jeśli oryginał już mieści się w limicie, nie jest kodowany ponownie.
-2. **Dekodowanie.** `createImageBitmap(file, { imageOrientation: 'from-image' })` uwzględnia orientację z EXIF, więc pionowe zdjęcia z telefonu zostają pionowe.
-3. **Białe tło.** JPEG nie ma przezroczystości, więc przed narysowaniem obrazu canvas jest wypełniany na biało. Bez tego przezroczyste fragmenty PNG zrobiłyby się czarne.
-4. **Wyszukiwanie jakości.** `findBestQuality` szuka binarnie najwyższej całkowitej jakości z zakresu 50–100, przy której `canvas.toBlob` daje plik nie większy niż limit. Najlepszy dotąd pasujący blob jest zapamiętywany, więc zwycięzca nie jest kodowany drugi raz.
-5. **Skalowanie (opcjonalne).** Gdy nawet jakość 50 jest za duża, obraz jest zmniejszany:
+1. **Skipping.** If the original already fits the limit, it is not re-encoded.
+2. **Decoding.** `createImageBitmap(file, { imageOrientation: 'from-image' })` applies the EXIF orientation, so portrait phone photos stay upright.
+3. **White background.** JPEG has no transparency, so the canvas is filled with white before the image is drawn. Otherwise transparent areas of a PNG would turn black.
+4. **Quality search.** `findBestQuality` binary-searches for the highest whole-number quality between 50 and 100 at which `canvas.toBlob` produces a file no larger than the limit. The best fitting blob so far is kept, so the winner is never encoded twice.
+5. **Scaling (optional).** When even quality 50 is too large, the image is scaled down:
 
    ```
-   nowa skala = obecna skala × √(limit / rozmiar przy jakości 50) × 0,95
+   new scale = current scale × √(limit / size at quality 50) × 0.95
    ```
 
-   Rozmiar pliku rośnie mniej więcej z liczbą pikseli, stąd pierwiastek. Mnożnik 0,95 to zapas bezpieczeństwa. Proporcje są zachowane, najwyżej 5 prób.
+   File size grows roughly with the pixel count, hence the square root. The 0.95 factor is a safety margin. The aspect ratio is kept, with at most 5 attempts.
 
-Każde przeliczenie zaczyna się od oryginału, nigdy od wcześniej skompresowanej wersji. Po zmianie limitu lub opcji wyniki są oznaczane jako nieaktualne, a przycisk **Zmniejsz** przelicza je ponownie.
+Every recalculation starts from the original, never from a previously compressed version. When the limit or an option changes, results are marked as outdated and the **Compress** button recalculates them.
 
 > [!TIP]
-> Wynik bywa wyraźnie mniejszy niż limit. To normalne: rozmiar JPEG zmienia się skokowo między kolejnymi poziomami jakości.
+> The result is sometimes noticeably smaller than the limit. That is expected: JPEG size jumps in steps between quality levels.
 
-## Uruchomienie
+## Getting started
 
-Wymagany [Node.js](https://nodejs.org/) w wersji LTS.
+Requires [Node.js](https://nodejs.org/) LTS.
 
 ```bash
 git clone https://github.com/hubertkubiak/squeezel.git
@@ -104,73 +104,73 @@ npm install
 npm run dev
 ```
 
-Aplikacja wystartuje pod adresem wypisanym przez Vite, zwykle <http://localhost:5173>.
+The app starts at the address Vite prints, usually <http://localhost:5173>.
 
-| Skrypt | Co robi |
+| Script | What it does |
 |---|---|
-| `npm run dev` | serwer deweloperski z odświeżaniem na żywo |
-| `npm test` | testy jednostkowe (Vitest) |
-| `npm run test:watch` | testy w trybie obserwowania zmian |
-| `npm run build` | sprawdzenie typów i build produkcyjny do `dist/` |
-| `npm run preview` | podgląd builda produkcyjnego |
+| `npm run dev` | development server with hot reload |
+| `npm test` | unit tests (Vitest) |
+| `npm run test:watch` | tests in watch mode |
+| `npm run build` | type check and production build into `dist/` |
+| `npm run preview` | preview the production build |
 
-## Wdrożenie na GitHub Pages
+## Deploying to GitHub Pages
 
-Workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) przy każdym pushu na `main` instaluje zależności, uruchamia testy, buduje aplikację i publikuje `dist/` na GitHub Pages.
+On every push to `main`, the [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) workflow installs dependencies, runs the tests, builds the app and publishes `dist/` to GitHub Pages.
 
-Jednorazowo w repozytorium: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+One-time setup in the repository: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 
-Vite używa względnej ścieżki bazowej (`base: './'`), więc ten sam build działa pod `https://<użytkownik>.github.io/squeezel/`, pod własną domeną i na każdym innym hostingu plików statycznych.
+Vite uses a relative base path (`base: './'`), so the same build works at `https://<user>.github.io/squeezel/`, on a custom domain and on any other static host.
 
-## Struktura projektu
+## Project structure
 
 ```
 src/
-├── App.tsx                 # ekran, kolejka przetwarzania, komunikaty aria-live
-├── photosReducer.ts        # stan aplikacji (useReducer)
+├── App.tsx                 # screen, processing queue, aria-live announcements
+├── photosReducer.ts        # app state (useReducer)
 ├── types.ts                # PhotoItem, Status, Issue, Settings
 ├── i18n/
-│   ├── messages.ts         # teksty EN i PL (typowane, bez bibliotek)
-│   └── LanguageContext.tsx # wybór języka, formatowanie liczb
+│   ├── messages.ts         # EN and PL texts (typed, no library)
+│   └── LanguageContext.tsx # language choice, number formatting
 ├── components/
-│   ├── LanguageSwitch.tsx  # przełącznik EN / PL
-│   ├── DropZone.tsx        # przeciąganie i wybór plików
-│   ├── SettingsBar.tsx     # limit, opcja zmniejszania wymiarów, przycisk „Zmniejsz”
-│   ├── PhotoList.tsx       # lista i podsumowanie
-│   └── PhotoCard.tsx       # przed/po, wynik, pobieranie
+│   ├── LanguageSwitch.tsx  # EN / PL switch
+│   ├── DropZone.tsx        # drag and drop, file picker
+│   ├── SettingsBar.tsx     # limit, resize option, “Compress” button
+│   ├── PhotoList.tsx       # list and summary
+│   └── PhotoCard.tsx       # before/after, result, download
 └── lib/
-    ├── findBestQuality.ts  # czyste wyszukiwanie binarne jakości
-    ├── compressImage.ts    # Canvas: dekodowanie, rysowanie, skalowanie
-    └── format.ts           # rozmiary, parsowanie limitu, nazwy plików
+    ├── findBestQuality.ts  # pure binary search for quality
+    ├── compressImage.ts    # Canvas: decoding, drawing, scaling
+    └── format.ts           # sizes, limit parsing, file names
 ```
 
-Stack: **Vite + React + TypeScript (strict)**, zwykły CSS, Vitest. Kompresja korzysta wyłącznie z Canvas API przeglądarki, bez zewnętrznych bibliotek.
+Stack: **Vite + React + TypeScript (strict)**, plain CSS, Vitest. Compression uses only the browser's Canvas API, with no third-party libraries.
 
-## Testy
+## Tests
 
 ```bash
 npm test
 ```
 
-`findBestQuality` jest czystą funkcją, która przyjmuje funkcję `encode`, więc testy podstawiają sztuczny enkoder i działają bez przeglądarki. Testy sprawdzają między innymi, że:
+`findBestQuality` is a pure function that takes an `encode` function, so the tests plug in a fake encoder and run without a browser. Among other things, the tests check that:
 
-- zwracana jest najwyższa jakość mieszcząca się w limicie, a 100, gdy mieści się wszystko;
-- gdy nic się nie mieści, wynik to `best: null` wraz z rozmiarem przy jakości 50;
-- plik równy limitowi jest akceptowany;
-- `encode` jest wywoływane najwyżej 7 razy;
-- limit `2,5` działa tak samo jak `2.5`, a `holiday.png` zamienia się w `holiday-compressed.jpg` (po polsku `wakacje-zmniejszone.jpg`);
-- rozmiary i liczba zdjęć są formatowane zgodnie z językiem, łącznie z polskimi formami liczby mnogiej;
-- zmiana limitu lub opcji oznacza wyniki jako nieaktualne, a wynik usuniętego zdjęcia jest ignorowany.
+- the highest quality that fits is returned, and 100 when everything fits;
+- when nothing fits, the result is `best: null` together with the size at quality 50;
+- a file exactly equal to the limit is accepted;
+- `encode` is called at most 7 times;
+- a limit of `2,5` works the same as `2.5`, and `holiday.png` becomes `holiday-compressed.jpg` (`wakacje-zmniejszone.jpg` in Polish);
+- sizes and photo counts are formatted for the language, including Polish plural forms;
+- changing the limit or an option marks results as outdated, and the result of a removed photo is ignored.
 
-## Ograniczenia
+## Limitations
 
-Poza zakresem wersji 1:
+Out of scope for version 1:
 
-- pobieranie wszystkiego jako ZIP,
-- zachowanie danych EXIF,
-- obsługa HEIC (zdjęcia z iPhone'a w tym formacie trzeba najpierw wyeksportować jako JPEG),
-- wyjście w WebP lub AVIF,
-- kadrowanie, obracanie i filtry,
-- przetwarzanie w Web Workerze.
+- downloading everything as a ZIP,
+- keeping EXIF data,
+- HEIC support (iPhone photos in this format need to be exported as JPEG first),
+- WebP or AVIF output,
+- cropping, rotating and filters,
+- processing in a Web Worker.
 
-Bardzo duże obrazy mogą przekroczyć limit rozmiaru canvasa w przeglądarce. Aplikacja pokazuje wtedy komunikat przy danym zdjęciu i przetwarza pozostałe.
+Very large images can exceed the browser's canvas size limit. The app then shows a message on that photo and carries on with the rest.
