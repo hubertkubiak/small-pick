@@ -7,7 +7,8 @@ interface Props {
   onAllowResizeChange: (value: boolean) => void;
   onCompress: () => void;
   canCompress: boolean;
-  busy: boolean;
+  /** Set while the queue runs. */
+  progress: { current: number; total: number } | null;
 }
 
 export default function SettingsBar({
@@ -16,9 +17,10 @@ export default function SettingsBar({
   onAllowResizeChange,
   onCompress,
   canCompress,
-  busy,
+  progress,
 }: Props) {
   const error = limitError(settings.limitInput);
+  const busy = progress !== null;
 
   return (
     <form
@@ -65,7 +67,14 @@ export default function SettingsBar({
       </label>
 
       <button type="submit" className="button button--primary" disabled={Boolean(error) || !canCompress || busy}>
-        {busy ? 'Zmniejszam…' : 'Zmniejsz'}
+        {progress ? (
+          <>
+            <span className="spinner" aria-hidden="true" />
+            {progress.total > 1 ? `Zmniejszam ${progress.current} z ${progress.total}…` : 'Zmniejszam…'}
+          </>
+        ) : (
+          'Zmniejsz'
+        )}
       </button>
     </form>
   );

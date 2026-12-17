@@ -20,7 +20,7 @@ export default function PhotoCard({ item, onRemove }: Props) {
   const downloadName = status === 'skipped' ? file.name : outputFileName(file.name);
 
   return (
-    <li className={`card card--${status}${item.stale ? ' card--stale' : ''}`}>
+    <li className={`card card--${status}${item.stale ? ' card--stale' : ''}`} aria-busy={status === 'processing'}>
       <div className="card__previews">
         <figure className="card__preview">
           <img src={item.previewUrl} alt={`Oryginał: ${file.name}`} />
