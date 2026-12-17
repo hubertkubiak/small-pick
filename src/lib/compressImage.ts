@@ -36,31 +36,27 @@ export function scaledSize(width: number, height: number, scale: number): { widt
   };
 }
 
-/** An error whose message is safe to show to the user (Polish). */
+/** An expected failure; the UI turns `code` into a message in the current language. */
 export class CompressError extends Error {
-  constructor(message: string) {
-    super(message);
+  constructor(readonly code: 'decode' | 'dimensions') {
+    super(code === 'decode' ? 'Could not decode the image' : 'Canvas could not encode the image');
     this.name = 'CompressError';
   }
 }
-
-export const MSG_DECODE = 'Nie udało się odczytać zdjęcia. Plik może być uszkodzony.';
-export const MSG_TOO_BIG_DIMENSIONS =
-  'Przeglądarka nie poradziła sobie z tym zdjęciem — ma za duże wymiary.';
 
 async function decode(file: File): Promise<ImageBitmap> {
   try {
     // 'from-image' applies the EXIF orientation, so phone photos stay upright.
     return await createImageBitmap(file, { imageOrientation: 'from-image' });
   } catch {
-    throw new CompressError(MSG_DECODE);
+    throw new CompressError('decode');
   }
 }
 
 function toJpeg(canvas: HTMLCanvasElement, quality: number): Promise<Blob> {
   return new Promise((resolve, reject) => {
     canvas.toBlob(
-      (blob) => (blob ? resolve(blob) : reject(new CompressError(MSG_TOO_BIG_DIMENSIONS))),
+      (blob) => (blob ? resolve(blob) : reject(new CompressError('dimensions'))),
       'image/jpeg',
       quality / 100,
     );
@@ -71,7 +67,7 @@ function draw(canvas: HTMLCanvasElement, bitmap: ImageBitmap, width: number, hei
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d');
-  if (!ctx) throw new CompressError(MSG_TOO_BIG_DIMENSIONS);
+  if (!ctx) throw new CompressError('dimensions');
   // JPEG has no alpha: paint white first, or transparent areas turn black.
   ctx.fillStyle = '#fff';
   ctx.fillRect(0, 0, width, height);

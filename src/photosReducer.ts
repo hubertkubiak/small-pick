@@ -1,5 +1,5 @@
-import { DEFAULT_LIMIT_MB, formatNumber } from './lib/format';
-import type { PhotoItem, PhotoResult, Settings } from './types';
+import { DEFAULT_LIMIT_MB } from './lib/format';
+import type { Issue, PhotoItem, PhotoResult, Settings } from './types';
 
 export interface PhotosState {
   items: PhotoItem[];
@@ -23,12 +23,18 @@ export type PhotosAction =
       /** settingsVersion the photo was processed with. */
       version: number;
     }
-  | { type: 'tooLarge'; id: string; message: string; original: { width: number; height: number }; version: number }
-  | { type: 'fail'; id: string; message: string; version: number };
+  | {
+      type: 'tooLarge';
+      id: string;
+      issue: Extract<Issue, { kind: 'too-large' }>;
+      original: { width: number; height: number };
+      version: number;
+    }
+  | { type: 'fail'; id: string; issue: Issue; version: number };
 
 export const initialState: PhotosState = {
   items: [],
-  settings: { limitInput: formatNumber(DEFAULT_LIMIT_MB), allowResize: false },
+  settings: { limitInput: String(DEFAULT_LIMIT_MB), allowResize: false },
   settingsVersion: 0,
 };
 
@@ -72,7 +78,7 @@ export function photosReducer(state: PhotosState, action: PhotosAction): PhotosS
       };
 
     case 'start':
-      return update(state, action.id, (item) => ({ ...item, status: 'processing', errorMessage: undefined }));
+      return update(state, action.id, (item) => ({ ...item, status: 'processing', issue: undefined }));
 
     case 'finish':
       return update(state, action.id, (item) => ({
@@ -80,7 +86,7 @@ export function photosReducer(state: PhotosState, action: PhotosAction): PhotosS
         status: action.status,
         result: action.result,
         original: action.original,
-        errorMessage: undefined,
+        issue: undefined,
         stale: action.version !== state.settingsVersion,
       }));
 
@@ -91,7 +97,7 @@ export function photosReducer(state: PhotosState, action: PhotosAction): PhotosS
         status: action.type === 'fail' ? 'error' : 'too-large',
         result: undefined,
         ...(action.type === 'tooLarge' ? { original: action.original } : {}),
-        errorMessage: action.message,
+        issue: action.issue,
         stale: action.version !== state.settingsVersion,
       }));
   }

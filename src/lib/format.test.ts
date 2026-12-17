@@ -5,27 +5,32 @@ import {
   limitError,
   limitToBytes,
   outputFileName,
+  formatCount,
   parseLimit,
-  pluralize,
 } from './format';
 
 /** Intl uses non-breaking spaces; compare with regular ones. */
 const plain = (s: string) => s.replace(/[\u00a0\u202f]/g, ' ');
 
 describe('formatBytes', () => {
-  it('formats megabytes with a decimal comma', () => {
-    expect(plain(formatBytes(15_000_000))).toBe('15,0 MB');
-    expect(plain(formatBytes(9_730_000))).toBe('9,7 MB');
+  it('formats megabytes with a decimal point in English (default)', () => {
+    expect(formatBytes(15_000_000)).toBe('15.0 MB');
+    expect(formatBytes(9_730_000, 'en-US')).toBe('9.7 MB');
+  });
+
+  it('formats megabytes with a decimal comma in Polish', () => {
+    expect(plain(formatBytes(15_000_000, 'pl-PL'))).toBe('15,0 MB');
+    expect(plain(formatBytes(9_730_000, 'pl-PL'))).toBe('9,7 MB');
   });
 
   it('uses decimal megabytes (1 MB = 1 000 000 B)', () => {
-    expect(plain(formatBytes(1_000_000))).toBe('1,0 MB');
-    expect(plain(formatBytes(999_999))).toBe('1000 kB');
+    expect(formatBytes(1_000_000)).toBe('1.0 MB');
+    expect(plain(formatBytes(999_999, 'pl-PL'))).toBe('1000 kB');
   });
 
   it('formats kilobytes and bytes', () => {
-    expect(plain(formatBytes(820_400))).toBe('820 kB');
-    expect(plain(formatBytes(512))).toBe('512 B');
+    expect(formatBytes(820_400)).toBe('820 kB');
+    expect(formatBytes(512, 'pl-PL')).toBe('512 B');
   });
 });
 
@@ -47,9 +52,10 @@ describe('parseLimit', () => {
     },
   );
 
-  it('explains invalid input', () => {
-    expect(limitError('')).toMatch(/Wpisz/);
-    expect(limitError('-3')).toMatch(/większą od zera/);
+  it('tells why the input is invalid', () => {
+    expect(limitError('')).toBe('empty');
+    expect(limitError('  ')).toBe('empty');
+    expect(limitError('-3')).toBe('invalid');
     expect(limitError('2,5')).toBeNull();
   });
 });
@@ -63,18 +69,22 @@ describe('limitToBytes', () => {
 });
 
 describe('outputFileName', () => {
-  it('replaces the extension with -zmniejszone.jpg', () => {
-    expect(outputFileName('wakacje.png')).toBe('wakacje-zmniejszone.jpg');
-    expect(outputFileName('IMG_0001.JPG')).toBe('IMG_0001-zmniejszone.jpg');
+  it('replaces the extension with -compressed.jpg by default', () => {
+    expect(outputFileName('holiday.png')).toBe('holiday-compressed.jpg');
+    expect(outputFileName('IMG_0001.JPG')).toBe('IMG_0001-compressed.jpg');
+  });
+
+  it('uses the given suffix', () => {
+    expect(outputFileName('wakacje.png', '-zmniejszone')).toBe('wakacje-zmniejszone.jpg');
   });
 
   it('keeps dots inside the name', () => {
-    expect(outputFileName('2024.07.01 plaża.webp')).toBe('2024.07.01 plaża-zmniejszone.jpg');
+    expect(outputFileName('2024.07.01 plaża.webp', '-zmniejszone')).toBe('2024.07.01 plaża-zmniejszone.jpg');
   });
 
   it('handles names without an extension', () => {
-    expect(outputFileName('zdjecie')).toBe('zdjecie-zmniejszone.jpg');
-    expect(outputFileName('.jpg')).toBe('.jpg-zmniejszone.jpg');
+    expect(outputFileName('photo')).toBe('photo-compressed.jpg');
+    expect(outputFileName('.jpg')).toBe('.jpg-compressed.jpg');
   });
 });
 
@@ -96,10 +106,18 @@ describe('isSupportedImage', () => {
   });
 });
 
-describe('pluralize', () => {
-  const photos = (n: number) => `${n} ${pluralize(n, 'zdjęcie', 'zdjęcia', 'zdjęć')}`;
+describe('formatCount', () => {
+  const pl = { one: 'zdjęcie', few: 'zdjęcia', many: 'zdjęć', other: 'zdjęcia' };
+  const en = { one: 'photo', other: 'photos' };
+
+  it('uses English plural forms', () => {
+    expect(formatCount(1, en)).toBe('1 photo');
+    expect(formatCount(2, en)).toBe('2 photos');
+    expect(formatCount(0, en)).toBe('0 photos');
+  });
 
   it('uses Polish plural forms', () => {
+    const photos = (n: number) => formatCount(n, pl, 'pl-PL');
     expect(photos(1)).toBe('1 zdjęcie');
     expect(photos(2)).toBe('2 zdjęcia');
     expect(photos(4)).toBe('4 zdjęcia');

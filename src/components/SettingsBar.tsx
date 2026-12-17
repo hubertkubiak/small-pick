@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n/LanguageContext';
 import { limitError } from '../lib/format';
 import type { Settings } from '../types';
 
@@ -19,7 +20,9 @@ export default function SettingsBar({
   canCompress,
   progress,
 }: Props) {
-  const error = limitError(settings.limitInput);
+  const { t } = useI18n();
+  const errorCode = limitError(settings.limitInput);
+  const error = errorCode && (errorCode === 'empty' ? t.settings.limitEmpty : t.settings.limitInvalid);
   const busy = progress !== null;
 
   return (
@@ -32,7 +35,7 @@ export default function SettingsBar({
     >
       <div className="settings__field">
         <label htmlFor="limit" className="settings__label">
-          Maksymalny rozmiar pliku
+          {t.settings.limitLabel}
         </label>
         <div className={`limit-input${error ? ' limit-input--invalid' : ''}`}>
           <input
@@ -63,17 +66,19 @@ export default function SettingsBar({
           onChange={(e) => onAllowResizeChange(e.target.checked)}
         />
         <span className="toggle__track" aria-hidden="true" />
-        <span>Pozwól zmniejszyć wymiary</span>
+        <span>{t.settings.allowResize}</span>
       </label>
 
       <button type="submit" className="button button--primary" disabled={Boolean(error) || !canCompress || busy}>
         {progress ? (
           <>
             <span className="spinner" aria-hidden="true" />
-            {progress.total > 1 ? `Zmniejszam ${progress.current} z ${progress.total}…` : 'Zmniejszam…'}
+            {progress.total > 1
+              ? t.settings.compressingProgress(progress.current, progress.total)
+              : t.settings.compressing}
           </>
         ) : (
-          'Zmniejsz'
+          t.settings.compress
         )}
       </button>
     </form>

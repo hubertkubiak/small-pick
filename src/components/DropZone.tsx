@@ -1,12 +1,13 @@
 import { useRef, useState, type DragEvent } from 'react';
+import { useI18n } from '../i18n/LanguageContext';
 import { ACCEPT_ATTRIBUTE } from '../lib/format';
 
 interface Props {
   onFiles: (files: File[]) => void;
-  multiple: boolean;
 }
 
-export default function DropZone({ onFiles, multiple }: Props) {
+export default function DropZone({ onFiles }: Props) {
+  const { t } = useI18n();
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
 
@@ -14,7 +15,7 @@ export default function DropZone({ onFiles, multiple }: Props) {
     event.preventDefault();
     setDragging(false);
     const files = Array.from(event.dataTransfer.files);
-    if (files.length > 0) onFiles(multiple ? files : files.slice(0, 1));
+    if (files.length > 0) onFiles(files);
   }
 
   return (
@@ -36,10 +37,8 @@ export default function DropZone({ onFiles, multiple }: Props) {
         <circle cx="17" cy="20" r="3.5" />
         <path d="m9 35 10-10 7 7 5-5 9 9" />
       </svg>
-      <p className="dropzone__title">
-        {multiple ? 'Upuść zdjęcia tutaj' : 'Upuść zdjęcie tutaj'}
-      </p>
-      <p className="dropzone__hint">JPEG, PNG lub WebP</p>
+      <p className="dropzone__title">{t.dropZone.title}</p>
+      <p className="dropzone__hint">{t.dropZone.hint}</p>
       <button
         type="button"
         className="button button--secondary"
@@ -48,13 +47,13 @@ export default function DropZone({ onFiles, multiple }: Props) {
           inputRef.current?.click();
         }}
       >
-        {multiple ? 'Wybierz zdjęcia z dysku' : 'Wybierz zdjęcie z dysku'}
+        {t.dropZone.button}
       </button>
       <input
         ref={inputRef}
         type="file"
         accept={ACCEPT_ATTRIBUTE}
-        multiple={multiple}
+        multiple
         hidden
         onChange={(e) => {
           const files = Array.from(e.target.files ?? []);

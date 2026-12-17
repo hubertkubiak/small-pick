@@ -1,5 +1,12 @@
 export type Status = 'ready' | 'processing' | 'done' | 'skipped' | 'too-large' | 'error';
 
+/** Why a photo has no result. Stored as data, so it can be shown in any language. */
+export type Issue =
+  | { kind: 'decode' }
+  | { kind: 'dimensions' }
+  | { kind: 'unknown' }
+  | { kind: 'too-large'; sizeAtMinQuality: number; resized: boolean };
+
 export interface PhotoResult {
   blob: Blob;
   url: string;
@@ -19,7 +26,7 @@ export interface PhotoItem {
   result?: PhotoResult;
   /** Dimensions of the original, known once the photo has been decoded. */
   original?: { width: number; height: number };
-  errorMessage?: string;
+  issue?: Issue;
 }
 
 export interface Settings {

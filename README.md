@@ -44,6 +44,7 @@ który mieści się w limicie, w najwyższej jakości, jaka się w nim mieści.
 | 🖼️ **Wiele zdjęć naraz** | Przeciągnij albo wybierz kilka plików. Są przetwarzane po kolei, żeby nie zapchać pamięci. |
 | ⚖️ **Przed i po** | Podgląd, rozmiar, wymiary i użyta jakość, np. `15,0 MB → 9,7 MB, jakość 93`. |
 | ✅ **Bez zbędnej pracy** | Zdjęcie, które już mieści się w limicie, zostaje bez zmian i pobierasz oryginał. |
+| 🌐 **Dwa języki** | Angielski (domyślny) i polski. Przełącznik EN / PL w rogu strony, wybór zapamiętywany w przeglądarce. Liczby i nazwy pobieranych plików dopasowują się do języka. |
 | 📱 **Telefon i komputer** | Działa od 360 px szerokości, ma tryb ciemny i obsługę z klawiatury. Zdjęcia z telefonu nie wychodzą obrócone. |
 
 Wejście: **JPEG, PNG, WebP**. Wyjście: zawsze **JPEG**.
@@ -127,8 +128,12 @@ Vite używa względnej ścieżki bazowej (`base: './'`), więc ten sam build dzi
 src/
 ├── App.tsx                 # ekran, kolejka przetwarzania, komunikaty aria-live
 ├── photosReducer.ts        # stan aplikacji (useReducer)
-├── types.ts                # PhotoItem, Status, Settings
+├── types.ts                # PhotoItem, Status, Issue, Settings
+├── i18n/
+│   ├── messages.ts         # teksty EN i PL (typowane, bez bibliotek)
+│   └── LanguageContext.tsx # wybór języka, formatowanie liczb
 ├── components/
+│   ├── LanguageSwitch.tsx  # przełącznik EN / PL
 │   ├── DropZone.tsx        # przeciąganie i wybór plików
 │   ├── SettingsBar.tsx     # limit, opcja zmniejszania wymiarów, przycisk „Zmniejsz”
 │   ├── PhotoList.tsx       # lista i podsumowanie
@@ -153,7 +158,8 @@ npm test
 - gdy nic się nie mieści, wynik to `best: null` wraz z rozmiarem przy jakości 50;
 - plik równy limitowi jest akceptowany;
 - `encode` jest wywoływane najwyżej 7 razy;
-- limit `2,5` działa tak samo jak `2.5`, a `wakacje.png` zamienia się w `wakacje-zmniejszone.jpg`;
+- limit `2,5` działa tak samo jak `2.5`, a `holiday.png` zamienia się w `holiday-compressed.jpg` (po polsku `wakacje-zmniejszone.jpg`);
+- rozmiary i liczba zdjęć są formatowane zgodnie z językiem, łącznie z polskimi formami liczby mnogiej;
 - zmiana limitu lub opcji oznacza wyniki jako nieaktualne, a wynik usuniętego zdjęcia jest ignorowany.
 
 ## Ograniczenia

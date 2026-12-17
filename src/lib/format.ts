@@ -3,20 +3,47 @@ export const BYTES_PER_MB = 1_000_000;
 
 export const DEFAULT_LIMIT_MB = 10;
 
-const oneDecimal = new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const noDecimals = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 0 });
-const upToTwoDecimals = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 2 });
+export const DEFAULT_LOCALE = 'en-US';
 
-/** 15 000 000 → "15,0 MB", 820 400 → "820 kB", 512 → "512 B". */
-export function formatBytes(bytes: number): string {
-  if (bytes >= BYTES_PER_MB) return `${oneDecimal.format(bytes / BYTES_PER_MB)} MB`;
+const formatters = new Map<string, Intl.NumberFormat>();
+
+function numberFormat(locale: string, options: Intl.NumberFormatOptions): Intl.NumberFormat {
+  const key = `${locale}|${JSON.stringify(options)}`;
+  let formatter = formatters.get(key);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(locale, options);
+    formatters.set(key, formatter);
+  }
+  return formatter;
+}
+
+/** 15 000 000 → "15.0 MB" (en) / "15,0 MB" (pl); 820 400 → "820 kB"; 512 → "512 B". */
+export function formatBytes(bytes: number, locale: string = DEFAULT_LOCALE): string {
+  if (bytes >= BYTES_PER_MB) {
+    const oneDecimal = numberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    return `${oneDecimal.format(bytes / BYTES_PER_MB)} MB`;
+  }
+  const noDecimals = numberFormat(locale, { maximumFractionDigits: 0 });
   if (bytes >= 1000) return `${noDecimals.format(bytes / 1000)} kB`;
   return `${noDecimals.format(bytes)} B`;
 }
 
-/** 2.5 → "2,5". */
-export function formatNumber(value: number): string {
-  return upToTwoDecimals.format(value);
+/** 2.5 → "2.5" (en) / "2,5" (pl). */
+export function formatNumber(value: number, locale: string = DEFAULT_LOCALE): string {
+  return numberFormat(locale, { maximumFractionDigits: 2 }).format(value);
+}
+
+/**
+ * Count with the right plural form for the locale:
+ * formatCount(5, { one: 'zdjęcie', few: 'zdjęcia', many: 'zdjęć', other: 'zdjęcia' }, 'pl-PL') → "5 zdjęć".
+ */
+export function formatCount(
+  count: number,
+  forms: Partial<Record<Intl.LDMLPluralRule, string>> & { other: string },
+  locale: string = DEFAULT_LOCALE,
+): string {
+  const category = new Intl.PluralRules(locale).select(count);
+  return `${formatNumber(count, locale)} ${forms[category] ?? forms.other}`;
 }
 
 /** 4000, 3000 → "4000 × 3000 px". */
@@ -36,10 +63,12 @@ export function parseLimit(input: string): number | null {
   return Number.isFinite(value) && value > 0 ? value : null;
 }
 
-/** Message shown next to the limit field, or null when the value is valid. */
-export function limitError(input: string): string | null {
-  if (input.trim() === '') return 'Wpisz limit rozmiaru w MB.';
-  return parseLimit(input) === null ? 'Limit musi być liczbą większą od zera, np. 10 albo 2,5.' : null;
+export type LimitError = 'empty' | 'invalid';
+
+/** Why the limit field is invalid, or null when the value is fine. */
+export function limitError(input: string): LimitError | null {
+  if (input.trim() === '') return 'empty';
+  return parseLimit(input) === null ? 'invalid' : null;
 }
 
 /** MB → bytes, rounded down so the result never exceeds the limit. */
@@ -47,11 +76,11 @@ export function limitToBytes(mb: number): number {
   return Math.floor(mb * BYTES_PER_MB);
 }
 
-/** "wakacje.png" → "wakacje-zmniejszone.jpg". */
-export function outputFileName(originalName: string): string {
+/** "holiday.png" → "holiday-compressed.jpg"; the suffix depends on the language. */
+export function outputFileName(originalName: string, suffix = '-compressed'): string {
   const dot = originalName.lastIndexOf('.');
   const base = dot > 0 ? originalName.slice(0, dot) : originalName;
-  return `${base}-zmniejszone.jpg`;
+  return `${base}${suffix}.jpg`;
 }
 
 const SUPPORTED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
@@ -64,11 +93,3 @@ export function isSupportedImage(file: Pick<File, 'type' | 'name'>): boolean {
 }
 
 export const ACCEPT_ATTRIBUTE = 'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp';
-
-/** Polish plural: pluralize(1, 'zdjęcie', 'zdjęcia', 'zdjęć') → "zdjęcie", 5 → "zdjęć". */
-export function pluralize(count: number, one: string, few: string, many: string): string {
-  if (count === 1) return one;
-  const lastDigit = count % 10;
-  const lastTwo = count % 100;
-  return lastDigit >= 2 && lastDigit <= 4 && (lastTwo < 12 || lastTwo > 14) ? few : many;
-}

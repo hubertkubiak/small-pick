@@ -1,11 +1,13 @@
 import { useEffect, useReducer, useRef, useState } from 'react';
 import DropZone from './components/DropZone';
+import LanguageSwitch from './components/LanguageSwitch';
 import PhotoList from './components/PhotoList';
 import SettingsBar from './components/SettingsBar';
+import { useI18n } from './i18n/LanguageContext';
 import { compressImage, CompressError, type CompressOptions, type CompressOutcome } from './lib/compressImage';
-import { formatBytes, isSupportedImage, limitToBytes, parseLimit, pluralize } from './lib/format';
+import { isSupportedImage, limitToBytes, parseLimit } from './lib/format';
 import { initialState, pendingItems, photosReducer } from './photosReducer';
-import type { PhotoItem } from './types';
+import type { Issue, PhotoItem } from './types';
 
 let nextId = 0;
 
@@ -13,14 +15,6 @@ function createItem(file: File): PhotoItem {
   // Not crypto.randomUUID(): it is missing outside secure contexts (e.g. http://192.168…).
   nextId += 1;
   return { id: `photo-${nextId}`, file, previewUrl: URL.createObjectURL(file), status: 'ready', stale: false };
-}
-
-function tooLargeMessage(outcome: Extract<CompressOutcome, { status: 'too-large' }>): string {
-  const size = formatBytes(outcome.sizeAtMinQuality);
-  if (outcome.resized) {
-    return `Nawet po zmniejszeniu wymiarów plik ma ${size} przy najniższej jakości. Podnieś limit.`;
-  }
-  return `Nawet przy najniższej jakości plik ma ${size}. Włącz „Pozwól zmniejszyć wymiary” albo podnieś limit.`;
 }
 
 function revokeResultUrl(item: PhotoItem) {
@@ -36,6 +30,11 @@ export default function App() {
   const [state, dispatch] = useReducer(photosReducer, initialState);
   const stateRef = useRef(state);
   stateRef.current = state;
+  const i18n = useI18n();
+  const { t } = i18n;
+  // The queue is async: read the language from a ref so a switch mid-run applies at once.
+  const i18nRef = useRef(i18n);
+  i18nRef.current = i18n;
 
   // A ref guards against a second queue starting before React re-renders.
   const runningRef = useRef(false);
@@ -65,8 +64,7 @@ export default function App() {
     setRejected(files.filter((file) => !isSupportedImage(file)).map((file) => file.name));
     if (supported.length > 0) {
       dispatch({ type: 'add', items: supported.map(createItem) });
-      const n = supported.length;
-      setAnnouncement(`Dodano ${n} ${pluralize(n, 'zdjęcie', 'zdjęcia', 'zdjęć')}.`);
+      setAnnouncement(t.announce.added(i18n.fmt.count(supported.length, t.photos)));
     }
   }
 
@@ -74,7 +72,7 @@ export default function App() {
     const item = stateRef.current.items.find((i) => i.id === id);
     if (item) {
       revokeItemUrls(item);
-      setAnnouncement(`Usunięto ${item.file.name}.`);
+      setAnnouncement(t.announce.removed(item.file.name));
     }
     dispatch({ type: 'remove', id });
   }
@@ -83,7 +81,7 @@ export default function App() {
     stateRef.current.items.forEach(revokeItemUrls);
     for (const item of stateRef.current.items) dispatch({ type: 'remove', id: item.id });
     setRejected([]);
-    setAnnouncement('Lista zdjęć jest pusta.');
+    setAnnouncement(t.announce.cleared);
   }
 
   async function handleCompress() {
@@ -113,9 +111,10 @@ export default function App() {
       try {
         outcome = await compressImage(item.file, options);
       } catch (error) {
-        const message = error instanceof CompressError ? error.message : 'Coś poszło nie tak przy tym zdjęciu.';
-        dispatch({ type: 'fail', id, version, message });
-        setAnnouncement(`${item.file.name}: błąd. ${message}`);
+        const issue: Issue = error instanceof CompressError ? { kind: error.code } : { kind: 'unknown' };
+        dispatch({ type: 'fail', id, version, issue });
+        const { t: tNow, fmt } = i18nRef.current;
+        setAnnouncement(tNow.announce.error(item.file.name, tNow.issue(issue, fmt)));
         continue; // one broken photo never stops the rest
       }
 
@@ -124,9 +123,14 @@ export default function App() {
       revokeResultUrl(current);
 
       if (outcome.status === 'too-large') {
-        const message = tooLargeMessage(outcome);
-        dispatch({ type: 'tooLarge', id, version, original: outcome.original, message });
-        setAnnouncement(`${item.file.name}: nie mieści się w limicie. ${message}`);
+        const issue = {
+          kind: 'too-large',
+          sizeAtMinQuality: outcome.sizeAtMinQuality,
+          resized: outcome.resized,
+        } as const;
+        dispatch({ type: 'tooLarge', id, version, original: outcome.original, issue });
+        const { t: tNow, fmt } = i18nRef.current;
+        setAnnouncement(tNow.announce.tooLarge(item.file.name, tNow.issue(issue, fmt)));
         continue;
       }
 
@@ -145,40 +149,42 @@ export default function App() {
         },
       });
       succeeded += 1;
+      const { t: tNow, fmt } = i18nRef.current;
       setAnnouncement(
         outcome.status === 'skipped'
-          ? `${item.file.name}: mieści się w limicie, zostaje bez zmian.`
-          : `${item.file.name}: ${formatBytes(item.file.size)} → ${formatBytes(outcome.blob.size)}, jakość ${outcome.quality}.`,
+          ? tNow.announce.skipped(item.file.name)
+          : tNow.announce.done(item.file.name, fmt.bytes(item.file.size), fmt.bytes(outcome.blob.size), outcome.quality),
       );
     }
 
     if (queue.length > 1) {
-      setAnnouncement(`Gotowe. Zmniejszono ${succeeded} z ${queue.length} zdjęć.`);
+      setAnnouncement(i18nRef.current.t.announce.finished(succeeded, queue.length));
     }
   }
 
   return (
     <div className="app">
       <header className="hero">
+        <LanguageSwitch />
         <h1 className="hero__title">Squeezel</h1>
-        <p className="hero__lead">Zmniejsz zdjęcie do zadanego rozmiaru, tracąc jak najmniej jakości.</p>
-        <p className="privacy">Zdjęcia są przetwarzane na Twoim urządzeniu i nigdzie nie są wysyłane</p>
+        <p className="hero__lead">{t.hero.lead}</p>
+        <p className="privacy">{t.hero.privacy}</p>
       </header>
 
       <main className="layout">
-        <DropZone onFiles={handleFiles} multiple />
+        <DropZone onFiles={handleFiles} />
 
         {rejected.length > 0 && (
           <div className="notice notice--error notice--dismissible" role="alert">
             <p>
-              {rejected.length === 1 ? 'Ten plik nie jest obsługiwany: ' : 'Te pliki nie są obsługiwane: '}
-              <strong>{rejected.join(', ')}</strong>. Dodaj zdjęcia JPEG, PNG lub WebP.
+              {rejected.length === 1 ? t.rejected.one : t.rejected.many}
+              <strong>{rejected.join(', ')}</strong>. {t.rejected.hint}
             </p>
             <button
               type="button"
               className="notice__close"
               onClick={() => setRejected([])}
-              aria-label="Zamknij komunikat"
+              aria-label={t.rejected.close}
             >
               ×
             </button>

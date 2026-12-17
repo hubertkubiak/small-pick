@@ -1,4 +1,4 @@
-import { formatBytes, pluralize } from '../lib/format';
+import { useI18n } from '../i18n/LanguageContext';
 import type { PhotoItem } from '../types';
 import PhotoCard from './PhotoCard';
 
@@ -9,6 +9,7 @@ interface Props {
 }
 
 export default function PhotoList({ items, onRemove, onClear }: Props) {
+  const { t, fmt } = useI18n();
   if (items.length === 0) return null;
 
   const hasResults = items.some((item) => item.result);
@@ -21,22 +22,20 @@ export default function PhotoList({ items, onRemove, onClear }: Props) {
       <div className="results__header">
         <div>
           <h2 id="results-title" className="results__title">
-            {items.length} {pluralize(items.length, 'zdjęcie', 'zdjęcia', 'zdjęć')}
+            {fmt.count(items.length, t.photos)}
           </h2>
           {finished.length > 0 && before > after && (
             <p className="results__summary">
-              Razem {formatBytes(before)} → {formatBytes(after)}, oszczędność {formatBytes(before - after)}
+              {t.list.summary(fmt.bytes(before), fmt.bytes(after), fmt.bytes(before - after))}
             </p>
           )}
         </div>
         <button type="button" className="button button--ghost button--small" onClick={onClear}>
-          Wyczyść listę
+          {t.list.clear}
         </button>
       </div>
       {hasResults && (
-        <p className="notice notice--muted">
-          Dane EXIF (np. data i lokalizacja) nie są zachowywane w zmniejszonym pliku.
-        </p>
+        <p className="notice notice--muted">{t.list.exifNotice}</p>
       )}
       <ul className="photo-list">
         {items.map((item) => (
