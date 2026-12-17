@@ -30,6 +30,7 @@ that fits the limit, at the highest quality that still fits.
 - [How it works](#how-it-works)
 - [Getting started](#getting-started)
 - [Deploying to GitHub Pages](#deploying-to-github-pages)
+- [Android app](#android-app)
 - [Project structure](#project-structure)
 - [Tests](#tests)
 - [Limitations](#limitations)
@@ -47,6 +48,7 @@ that fits the limit, at the highest quality that still fits.
 | ✅ **No needless work** | A photo that already fits the limit is left unchanged and you download the original. |
 | 🌐 **Two languages** | English (default) and Polish. An EN / PL switch sits in the corner and the choice is remembered in the browser. Numbers and downloaded file names follow the language. |
 | 📱 **Phone and desktop** | Works from 360 px wide, has a dark mode and full keyboard support. Phone photos do not come out rotated. |
+| 🤖 **Android app** | The same code runs as a native Android app built with Capacitor. Results go to the system share sheet: save to Files or Photos, or send straight to another app. |
 
 Input: **JPEG, PNG, WebP**. Output: always **JPEG**.
 
@@ -123,6 +125,24 @@ One-time setup in the repository: **Settings → Pages → Build and deployment 
 
 Vite uses a relative base path (`base: './'`), so the same build works at `https://<user>.github.io/smallerisbetter/`, on a custom domain and on any other static host.
 
+## Android app
+
+The web app is wrapped in a native Android project with [Capacitor](https://capacitorjs.com/). The code is shared: the site on GitHub Pages and the app are built from the same `src/`. The only differences are in [`src/lib/platform.ts`](src/lib/platform.ts): in the app, **Download** becomes **Save or share** and opens the Android share sheet, because a WebView cannot download files.
+
+**Requirements:** Node 24+, JDK 21 and Android Studio 2026.1.4 or newer (Capacitor 9). The app runs on Android 8.0 (API 26) and newer.
+
+```bash
+npm run build            # build the web app into dist/
+npx cap sync android     # copy it into the Android project
+npx cap open android     # open the project in Android Studio, then press Run
+```
+
+Every push to `main` also builds a debug APK in GitHub Actions ([`android.yml`](.github/workflows/android.yml)). Download it from the run's *Artifacts* to install on a phone.
+
+**App icon:** the launcher icon and splash screens are generated from [`public/pinch.svg`](public/pinch.svg). After changing the graphic, run `npm run icons`.
+
+**Privacy policy** for Google Play: [`privacy.html`](https://hubertkubiak.github.io/smallerisbetter/privacy.html) (source: [`public/privacy.html`](public/privacy.html)).
+
 ## Project structure
 
 ```
@@ -142,6 +162,7 @@ src/
 └── lib/
     ├── findBestQuality.ts  # pure binary search for quality
     ├── compressImage.ts    # Canvas: decoding, drawing, scaling
+    ├── platform.ts         # web vs Android: download or share sheet
     └── format.ts           # sizes, limit parsing, file names
 ```
 
