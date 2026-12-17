@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { formatBytes, formatCount, formatNumber } from '../lib/format';
 import { DEFAULT_LANG, isLang, MESSAGES, type Fmt, type Lang, type Messages } from './messages';
 
-const STORAGE_KEY = 'squeezel-lang';
+const STORAGE_KEY = 'kilotuck-lang';
 
 interface I18n {
   lang: Lang;
