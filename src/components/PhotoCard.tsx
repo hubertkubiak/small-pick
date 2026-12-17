@@ -3,6 +3,7 @@ import type { PhotoItem } from '../types';
 
 interface Props {
   item: PhotoItem;
+  onRemove: () => void;
 }
 
 const STATUS_LABEL: Record<PhotoItem['status'], string> = {
@@ -14,7 +15,7 @@ const STATUS_LABEL: Record<PhotoItem['status'], string> = {
   error: 'Błąd',
 };
 
-export default function PhotoCard({ item }: Props) {
+export default function PhotoCard({ item, onRemove }: Props) {
   const { file, result, status } = item;
   const downloadName = status === 'skipped' ? file.name : outputFileName(file.name);
 
@@ -65,13 +66,21 @@ export default function PhotoCard({ item }: Props) {
           <p className="card__stale">Ustawienia się zmieniły — kliknij „Zmniejsz”, aby przeliczyć.</p>
         )}
 
-        {result && (
-          <div className="card__actions">
+        <div className="card__actions">
+          {result && (
             <a className="button button--primary button--small" href={result.url} download={downloadName}>
               Pobierz
             </a>
-          </div>
-        )}
+          )}
+          <button
+            type="button"
+            className="button button--ghost button--small"
+            onClick={onRemove}
+            aria-label={`Usuń ${file.name}`}
+          >
+            Usuń
+          </button>
+        </div>
       </div>
     </li>
   );

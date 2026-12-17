@@ -64,3 +64,11 @@ export function isSupportedImage(file: Pick<File, 'type' | 'name'>): boolean {
 }
 
 export const ACCEPT_ATTRIBUTE = 'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp';
+
+/** Polish plural: pluralize(1, 'zdjęcie', 'zdjęcia', 'zdjęć') → "zdjęcie", 5 → "zdjęć". */
+export function pluralize(count: number, one: string, few: string, many: string): string {
+  if (count === 1) return one;
+  const lastDigit = count % 10;
+  const lastTwo = count % 100;
+  return lastDigit >= 2 && lastDigit <= 4 && (lastTwo < 12 || lastTwo > 14) ? few : many;
+}

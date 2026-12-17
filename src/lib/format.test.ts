@@ -6,6 +6,7 @@ import {
   limitToBytes,
   outputFileName,
   parseLimit,
+  pluralize,
 } from './format';
 
 /** Intl uses non-breaking spaces; compare with regular ones. */
@@ -92,5 +93,19 @@ describe('isSupportedImage', () => {
 
   it('falls back to the extension when the type is empty', () => {
     expect(isSupportedImage({ type: '', name: 'a.JPEG' })).toBe(true);
+  });
+});
+
+describe('pluralize', () => {
+  const photos = (n: number) => `${n} ${pluralize(n, 'zdjęcie', 'zdjęcia', 'zdjęć')}`;
+
+  it('uses Polish plural forms', () => {
+    expect(photos(1)).toBe('1 zdjęcie');
+    expect(photos(2)).toBe('2 zdjęcia');
+    expect(photos(4)).toBe('4 zdjęcia');
+    expect(photos(5)).toBe('5 zdjęć');
+    expect(photos(12)).toBe('12 zdjęć');
+    expect(photos(22)).toBe('22 zdjęcia');
+    expect(photos(0)).toBe('0 zdjęć');
   });
 });

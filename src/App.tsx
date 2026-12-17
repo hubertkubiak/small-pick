@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef } from 'react';
+import { useEffect, useReducer, useRef, useState } from 'react';
 import DropZone from './components/DropZone';
 import PhotoList from './components/PhotoList';
 import SettingsBar from './components/SettingsBar';
@@ -24,26 +24,43 @@ export default function App() {
   // Release every object URL when the app unmounts.
   useEffect(() => () => stateRef.current.items.forEach(revokeItemUrls), []);
 
-  const busy = state.items.some((item) => item.status === 'processing');
+  // A ref guards against a second queue starting before React re-renders.
+  const runningRef = useRef(false);
+  const [busy, setBusy] = useState(false);
   const limitMb = parseLimit(state.settings.limitInput);
 
   function handleFiles(files: File[]) {
-    const file = files.find(isSupportedImage);
-    if (!file) return;
-    // Single-photo mode: a new photo replaces the previous one.
-    for (const item of stateRef.current.items) {
-      revokeItemUrls(item);
-      dispatch({ type: 'remove', id: item.id });
-    }
-    dispatch({ type: 'add', items: [createItem(file)] });
+    const items = files.filter(isSupportedImage).map(createItem);
+    if (items.length > 0) dispatch({ type: 'add', items });
+  }
+
+  function handleRemove(id: string) {
+    const item = stateRef.current.items.find((i) => i.id === id);
+    if (item) revokeItemUrls(item);
+    dispatch({ type: 'remove', id });
+  }
+
+  function handleClear() {
+    for (const item of stateRef.current.items) handleRemove(item.id);
   }
 
   async function handleCompress() {
-    if (limitMb === null) return;
-    const targetBytes = limitToBytes(limitMb);
-    const version = stateRef.current.settingsVersion;
+    if (limitMb === null || runningRef.current) return;
+    runningRef.current = true;
+    setBusy(true);
+    try {
+      await runQueue(limitToBytes(limitMb), stateRef.current.settingsVersion);
+    } finally {
+      runningRef.current = false;
+      setBusy(false);
+    }
+  }
 
-    for (const item of pendingItems(stateRef.current.items)) {
+  /** Processes photos one at a time, never in parallel, to keep memory in check. */
+  async function runQueue(targetBytes: number, version: number) {
+    for (const { id } of pendingItems(stateRef.current.items)) {
+      const item = stateRef.current.items.find((i) => i.id === id);
+      if (!item) continue; // removed while waiting in the queue
       dispatch({ type: 'start', id: item.id });
       try {
         const outcome = await compressImage(item.file, { targetBytes });
@@ -88,7 +105,7 @@ export default function App() {
       </header>
 
       <main className="layout">
-        <DropZone onFiles={handleFiles} multiple={false} />
+        <DropZone onFiles={handleFiles} multiple />
         <SettingsBar
           settings={state.settings}
           onLimitChange={(input) => dispatch({ type: 'setLimit', input })}
@@ -97,7 +114,7 @@ export default function App() {
           canCompress={pendingItems(state.items).length > 0}
           busy={busy}
         />
-        <PhotoList items={state.items} />
+        <PhotoList items={state.items} onRemove={handleRemove} onClear={handleClear} />
       </main>
 
       <footer className="footer">
