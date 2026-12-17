@@ -56,8 +56,16 @@ export default function PhotoCard({ item, onRemove }: Props) {
           )}
         </p>
 
-        {result && (
-          <p className="card__meta">{formatDimensions(result.width, result.height)}</p>
+        {item.original && (
+          <p className="card__meta">
+            {formatDimensions(item.original.width, item.original.height)}
+            {result && (result.width !== item.original.width || result.height !== item.original.height) && (
+              <>
+                {' → '}
+                <strong className="card__resized">{formatDimensions(result.width, result.height)}</strong>
+              </>
+            )}
+          </p>
         )}
 
         {item.errorMessage && <p className="card__message">{item.errorMessage}</p>}

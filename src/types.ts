@@ -17,6 +17,8 @@ export interface PhotoItem {
   /** The limit or an option changed after this photo was processed. */
   stale: boolean;
   result?: PhotoResult;
+  /** Dimensions of the original, known once the photo has been decoded. */
+  original?: { width: number; height: number };
   errorMessage?: string;
 }
 

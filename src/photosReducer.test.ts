@@ -13,6 +13,7 @@ function photo(id: string, patch: Partial<PhotoItem> = {}): PhotoItem {
   };
 }
 
+const original = { width: 10, height: 10 };
 const result: PhotoResult = { blob: new Blob(['x']), url: 'blob:r', quality: 90, width: 10, height: 10 };
 
 function withItems(...items: PhotoItem[]): PhotosState {
@@ -66,6 +67,7 @@ describe('photosReducer', () => {
       id: 'a',
       status: 'done',
       result,
+      original,
       version: state.settingsVersion,
     });
     expect(state.items[0]!.stale).toBe(false);
@@ -77,7 +79,7 @@ describe('photosReducer', () => {
     const version = state.settingsVersion;
     state = photosReducer(state, { type: 'start', id: 'a' });
     state = photosReducer(state, { type: 'setLimit', input: '3' });
-    state = photosReducer(state, { type: 'finish', id: 'a', status: 'done', result, version });
+    state = photosReducer(state, { type: 'finish', id: 'a', status: 'done', result, original, version });
     expect(state.items[0]!.stale).toBe(true);
   });
 
@@ -85,7 +87,7 @@ describe('photosReducer', () => {
     let state = withItems(photo('a'), photo('b'));
     state = photosReducer(state, { type: 'start', id: 'a' });
     state = photosReducer(state, { type: 'remove', id: 'a' });
-    const next = photosReducer(state, { type: 'finish', id: 'a', status: 'done', result, version: 0 });
+    const next = photosReducer(state, { type: 'finish', id: 'a', status: 'done', result, original, version: 0 });
     expect(next).toBe(state);
     expect(next.items.map((i) => i.id)).toEqual(['b']);
   });

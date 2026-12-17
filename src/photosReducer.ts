@@ -19,10 +19,11 @@ export type PhotosAction =
       id: string;
       status: 'done' | 'skipped';
       result: PhotoResult;
+      original: { width: number; height: number };
       /** settingsVersion the photo was processed with. */
       version: number;
     }
-  | { type: 'tooLarge'; id: string; message: string; version: number }
+  | { type: 'tooLarge'; id: string; message: string; original: { width: number; height: number }; version: number }
   | { type: 'fail'; id: string; message: string; version: number };
 
 export const initialState: PhotosState = {
@@ -78,6 +79,7 @@ export function photosReducer(state: PhotosState, action: PhotosAction): PhotosS
         ...item,
         status: action.status,
         result: action.result,
+        original: action.original,
         errorMessage: undefined,
         stale: action.version !== state.settingsVersion,
       }));
@@ -88,6 +90,7 @@ export function photosReducer(state: PhotosState, action: PhotosAction): PhotosS
         ...item,
         status: action.type === 'fail' ? 'error' : 'too-large',
         result: undefined,
+        ...(action.type === 'tooLarge' ? { original: action.original } : {}),
         errorMessage: action.message,
         stale: action.version !== state.settingsVersion,
       }));

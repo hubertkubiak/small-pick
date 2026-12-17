@@ -586,3 +586,8 @@ img {
   background: var(--danger-soft);
   color: var(--danger);
 }
+
+.card__resized {
+  color: var(--text);
+  font-weight: 600;
+}

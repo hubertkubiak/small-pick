@@ -2,13 +2,21 @@ import { useEffect, useReducer, useRef, useState } from 'react';
 import DropZone from './components/DropZone';
 import PhotoList from './components/PhotoList';
 import SettingsBar from './components/SettingsBar';
-import { compressImage, CompressError } from './lib/compressImage';
+import { compressImage, CompressError, type CompressOptions, type CompressOutcome } from './lib/compressImage';
 import { formatBytes, isSupportedImage, limitToBytes, parseLimit } from './lib/format';
 import { initialState, pendingItems, photosReducer } from './photosReducer';
 import type { PhotoItem } from './types';
 
 function createItem(file: File): PhotoItem {
   return { id: crypto.randomUUID(), file, previewUrl: URL.createObjectURL(file), status: 'ready', stale: false };
+}
+
+function tooLargeMessage(outcome: Extract<CompressOutcome, { status: 'too-large' }>): string {
+  const size = formatBytes(outcome.sizeAtMinQuality);
+  if (outcome.resized) {
+    return `Nawet po zmniejszeniu wymiarów plik ma ${size} przy najniższej jakości. Podnieś limit.`;
+  }
+  return `Nawet przy najniższej jakości plik ma ${size}. Włącz „Pozwól zmniejszyć wymiary” albo podnieś limit.`;
 }
 
 function revokeItemUrls(item: PhotoItem) {
@@ -49,7 +57,8 @@ export default function App() {
     runningRef.current = true;
     setBusy(true);
     try {
-      await runQueue(limitToBytes(limitMb), stateRef.current.settingsVersion);
+      const { settings, settingsVersion } = stateRef.current;
+      await runQueue({ targetBytes: limitToBytes(limitMb), allowResize: settings.allowResize }, settingsVersion);
     } finally {
       runningRef.current = false;
       setBusy(false);
@@ -57,13 +66,13 @@ export default function App() {
   }
 
   /** Processes photos one at a time, never in parallel, to keep memory in check. */
-  async function runQueue(targetBytes: number, version: number) {
+  async function runQueue(options: CompressOptions, version: number) {
     for (const { id } of pendingItems(stateRef.current.items)) {
       const item = stateRef.current.items.find((i) => i.id === id);
       if (!item) continue; // removed while waiting in the queue
       dispatch({ type: 'start', id: item.id });
       try {
-        const outcome = await compressImage(item.file, { targetBytes });
+        const outcome = await compressImage(item.file, options);
         const current = stateRef.current.items.find((i) => i.id === item.id);
         if (!current) continue; // removed meanwhile
         if (current.result && current.result.url !== current.previewUrl) URL.revokeObjectURL(current.result.url);
@@ -73,7 +82,8 @@ export default function App() {
             type: 'tooLarge',
             id: item.id,
             version,
-            message: `Nawet przy najniższej jakości plik ma ${formatBytes(outcome.sizeAtMinQuality)}. Podnieś limit.`,
+            original: outcome.original,
+            message: tooLargeMessage(outcome),
           });
         } else {
           dispatch({
@@ -88,6 +98,7 @@ export default function App() {
               width: outcome.width,
               height: outcome.height,
             },
+            original: outcome.original,
           });
         }
       } catch (error) {
