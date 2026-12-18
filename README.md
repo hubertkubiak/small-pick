@@ -46,7 +46,7 @@ that fits the limit, at the highest quality that still fits.
 | 🖼️ **Many photos at once** | Drag in or pick several files. They are processed one after another so memory does not run out. |
 | ⚖️ **Before and after** | Preview, file size, dimensions and the quality used, e.g. `15.0 MB → 9.7 MB, quality 93`. |
 | ✅ **No needless work** | A photo that already fits the limit is left unchanged and you download the original. |
-| 🌐 **Two languages** | English (default) and Polish. An EN / PL switch sits in the corner and the choice is remembered in the browser. Numbers and downloaded file names follow the language. |
+| 🌐 **Two languages** | English (default) and Polish. The Android app starts in the phone's language: Polish for Polish, English for anything else. An EN / PL switch sits in the corner and a choice made there is remembered. Numbers and downloaded file names follow the language. |
 | 📱 **Phone and desktop** | Works from 360 px wide, has a dark mode and full keyboard support. Phone photos do not come out rotated. |
 | 🤖 **Android app** | The same code runs as a native Android app built with Capacitor. Results go to the system share sheet: save to Files or Photos, or send straight to another app. |
 

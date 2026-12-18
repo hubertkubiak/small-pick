@@ -253,3 +253,11 @@ export const MESSAGES: Record<Lang, Messages> = { en, pl };
 export function isLang(value: unknown): value is Lang {
   return typeof value === 'string' && (LANGS as readonly string[]).includes(value);
 }
+
+/**
+ * Picks the app language from the phone's language (`navigator.language`,
+ * e.g. `pl-PL`): Polish for Polish, English for anything else.
+ */
+export function detectLang(deviceLanguage: string | undefined): Lang {
+  return deviceLanguage?.toLowerCase().split('-')[0] === 'pl' ? 'pl' : DEFAULT_LANG;
+}

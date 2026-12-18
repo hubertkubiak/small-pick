@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { formatBytes, formatCount, formatNumber } from '../lib/format';
-import { DEFAULT_LANG, isLang, MESSAGES, type Fmt, type Lang, type Messages } from './messages';
+import { isNativeApp } from '../lib/platform';
+import { DEFAULT_LANG, detectLang, isLang, MESSAGES, type Fmt, type Lang, type Messages } from './messages';
 
 const STORAGE_KEY = 'smallerisbetter-lang';
 
@@ -13,17 +14,22 @@ interface I18n {
 
 const LanguageContext = createContext<I18n | null>(null);
 
-function readStoredLang(): Lang {
+/**
+ * The language chosen with the EN / PL switch. Otherwise the Android app follows
+ * the phone's language and the website starts in English.
+ */
+function readInitialLang(): Lang {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
-    return isLang(stored) ? stored : DEFAULT_LANG;
+    if (isLang(stored)) return stored;
   } catch {
-    return DEFAULT_LANG; // storage blocked, e.g. in some private modes
+    // Storage blocked, e.g. in some private modes: use the default below.
   }
+  return isNativeApp() ? detectLang(navigator.language) : DEFAULT_LANG;
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(readStoredLang);
+  const [lang, setLangState] = useState<Lang>(readInitialLang);
 
   const value = useMemo<I18n>(() => {
     const t = MESSAGES[lang];
