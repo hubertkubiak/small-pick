@@ -17,7 +17,7 @@ that fits the limit, at the highest quality that still fits.
 
 ### [▶ Open the app](https://hubertkubiak.github.io/smallerisbetter/)
 
-<img src="docs/screenshot.jpg" width="720" alt="SmallPick: two photos compressed from 17.2 MB and 10.3 MB to just under 5 MB each" />
+<img src="docs/screenshot.jpg" width="720" alt="SmallPick: two photos compressed from 13.0 MB and 8.9 MB to 5 MB or less each" />
 
 </div>
 
