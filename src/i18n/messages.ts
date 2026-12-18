@@ -74,7 +74,7 @@ const en: Messages = {
   locale: 'en-US',
   langName: 'English',
   meta: {
-    title: 'SmallerIsBetter — shrink a photo to a target file size',
+    title: 'SmallPick — shrink a photo to a target file size',
     description: 'Shrink a photo to a target file size. Everything happens in your browser, nothing is uploaded.',
   },
   hero: {
@@ -163,7 +163,7 @@ const pl: Messages = {
   locale: 'pl-PL',
   langName: 'Polski',
   meta: {
-    title: 'SmallerIsBetter — zmniejsz zdjęcie do zadanego rozmiaru',
+    title: 'SmallPick — zmniejsz zdjęcie do zadanego rozmiaru',
     description: 'Zmniejsz zdjęcie do zadanego rozmiaru pliku. Wszystko dzieje się w przeglądarce, nic nie jest wysyłane.',
   },
   hero: {

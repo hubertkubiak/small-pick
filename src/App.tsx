@@ -167,7 +167,7 @@ export default function App() {
       <header className="hero">
         <LanguageSwitch />
         <h1 className="hero__title">
-          <span className="hero__name">SmallerIsBetter</span>
+          <span className="hero__name">SmallPick</span>
           <span className="hero__emoji" aria-hidden="true">
             🤏
           </span>

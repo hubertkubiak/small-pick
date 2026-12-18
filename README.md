@@ -2,7 +2,7 @@
 
 <img src="public/pinch.svg" width="96" height="96" alt="" />
 
-# SmallerIsBetter
+# SmallPick
 
 **Shrink a photo to a target file size, losing as little quality as possible.**
 
@@ -17,7 +17,7 @@ that fits the limit, at the highest quality that still fits.
 
 ### [▶ Open the app](https://hubertkubiak.github.io/smallerisbetter/)
 
-<img src="docs/screenshot.jpg" width="720" alt="SmallerIsBetter: two photos compressed from 17.2 MB and 10.3 MB to just under 5 MB each" />
+<img src="docs/screenshot.jpg" width="720" alt="SmallPick: two photos compressed from 17.2 MB and 10.3 MB to just under 5 MB each" />
 
 </div>
 
