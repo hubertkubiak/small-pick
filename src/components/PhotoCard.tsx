@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useI18n } from '../i18n/LanguageContext';
 import { formatDimensions, outputFileName } from '../lib/format';
-import { isNativeApp, saveOrShare } from '../lib/platform';
+import { isNativeApp, saveToGallery, shareFile } from '../lib/platform';
 import type { PhotoItem } from '../types';
 
 interface Props {
@@ -11,10 +11,22 @@ interface Props {
 
 export default function PhotoCard({ item, onRemove }: Props) {
   const { t, fmt } = useI18n();
-  const [sharing, setSharing] = useState(false);
-  const [shareFailed, setShareFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<'saved' | 'saveError' | 'shareError' | null>(null);
   const { file, result, status } = item;
   const downloadName = status === 'skipped' ? file.name : outputFileName(file.name, t.fileSuffix);
+  async function run(action: () => Promise<'saved' | 'shared' | void>, errorNotice: 'saveError' | 'shareError') {
+    setBusy(true);
+    setNotice(null);
+    try {
+      if ((await action()) === 'saved') setNotice('saved');
+    } catch {
+      setNotice(errorNotice);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const resized =
     result && item.original && (result.width !== item.original.width || result.height !== item.original.height);
 
@@ -75,7 +87,16 @@ export default function PhotoCard({ item, onRemove }: Props) {
 
         {item.stale && <p className="card__stale">{t.card.stale}</p>}
 
-        {shareFailed && <p className="card__message">{t.card.shareError}</p>}
+        {notice === 'saved' && (
+          <p className="card__message card__message--ok" role="status">
+            {t.card.saved}
+          </p>
+        )}
+        {(notice === 'saveError' || notice === 'shareError') && (
+          <p className="card__message" role="alert">
+            {t.card[notice]}
+          </p>
+        )}
 
         <div className="card__actions">
           {result && !isNativeApp() && (
@@ -84,24 +105,24 @@ export default function PhotoCard({ item, onRemove }: Props) {
             </a>
           )}
           {result && isNativeApp() && (
-            <button
-              type="button"
-              className="button button--primary button--small"
-              disabled={sharing}
-              onClick={async () => {
-                setSharing(true);
-                setShareFailed(false);
-                try {
-                  await saveOrShare(result.blob, downloadName);
-                } catch {
-                  setShareFailed(true);
-                } finally {
-                  setSharing(false);
-                }
-              }}
-            >
-              {t.card.saveOrShare}
-            </button>
+            <>
+              <button
+                type="button"
+                className="button button--primary button--small"
+                disabled={busy}
+                onClick={() => run(() => saveToGallery(result.blob, downloadName), 'saveError')}
+              >
+                {t.card.saveToGallery}
+              </button>
+              <button
+                type="button"
+                className="button button--secondary button--small"
+                disabled={busy}
+                onClick={() => run(() => shareFile(result.blob, downloadName), 'shareError')}
+              >
+                {t.card.share}
+              </button>
+            </>
           )}
           <button
             type="button"

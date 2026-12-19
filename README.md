@@ -52,7 +52,7 @@ that fits the limit, at the highest quality that still fits.
 | 📱 **Phone and desktop** | Works from 360 px wide, has a dark mode and full keyboard support. Phone photos do not come out rotated. |
 | 📲 **Share to SmallPick** | On Android, select photos in the gallery and tap *Share → SmallPick*: they are compressed straight away with the current limit. |
 | 📴 **Offline and installable** | After the first visit the website works without internet, and the browser can install it like an app (*Install app* or *Add to Home screen*). |
-| 🤖 **Android app** | The same code runs as a native Android app built with Capacitor. Results go to the system share sheet: save to Files or Photos, or send straight to another app. |
+| 🤖 **Android app** | The same code runs as a native Android app built with Capacitor. **Save to gallery** puts the result in a *SmallPick* album; **Share** sends it straight to another app. |
 
 Input: **JPEG, PNG, WebP**. Output: always **JPEG**.
 
@@ -114,7 +114,7 @@ Every recalculation starts from the original, never from a previously compressed
 
 **No backend.** Photos stay on the device, there is nothing to secure or pay for, and the site is static files on GitHub Pages.
 
-**One codebase for the web and Android.** Capacitor wraps the same build in a native app. The differences live in two small files: [`platform.ts`](src/lib/platform.ts) (download vs share sheet) and [`sharedFiles.ts`](src/lib/sharedFiles.ts) (photos shared to the app).
+**One codebase for the web and Android.** Capacitor wraps the same build in a native app. The differences live in two small files: [`platform.ts`](src/lib/platform.ts) (download vs saving to the gallery) and [`sharedFiles.ts`](src/lib/sharedFiles.ts) (photos shared to the app).
 
 **Shared photos are not copied over the bridge.** The native plugin passes only `content://` addresses to the web app, which reads them through Capacitor's local server. Sending a 10 MB photo as base64 through the bridge would cost time and memory.
 
@@ -154,7 +154,7 @@ Vite uses a relative base path (`base: './'`), so the same build works at `https
 
 ## Android app
 
-The web app is wrapped in a native Android project with [Capacitor](https://capacitorjs.com/). The code is shared: the site on GitHub Pages and the app are built from the same `src/`. The only differences are in [`src/lib/platform.ts`](src/lib/platform.ts): in the app, **Download** becomes **Save or share** and opens the Android share sheet, because a WebView cannot download files.
+The web app is wrapped in a native Android project with [Capacitor](https://capacitorjs.com/). The code is shared: the site on GitHub Pages and the app are built from the same `src/`. The only differences are in [`src/lib/platform.ts`](src/lib/platform.ts): in the app, **Download** becomes two buttons, because a WebView cannot download files. **Save to gallery** writes the photo to *Pictures/SmallPick* through a small native plugin, [`GalleryPlugin.java`](android/app/src/main/java/io/github/hubertkubiak/smallerisbetter/GalleryPlugin.java); Android 10+ needs no permission for that, and on Android 8–9 the button opens the share sheet instead. **Share** opens the Android share sheet.
 
 **Share to SmallPick:** the app appears in Android's share sheet for images. A small native plugin, [`SharedFilesPlugin.java`](android/app/src/main/java/io/github/hubertkubiak/smallerisbetter/SharedFilesPlugin.java), receives the photos and passes them to the web app ([`sharedFiles.ts`](src/lib/sharedFiles.ts)), which compresses them at once. Photos shared while the app is closed are kept until it has started. The app has no language switch: it follows the phone's language.
 
@@ -203,7 +203,7 @@ src/
 └── lib/
     ├── findBestQuality.ts  # pure binary search for quality
     ├── compressImage.ts    # Canvas: decoding, drawing, scaling
-    ├── platform.ts         # web vs Android: download or share sheet
+    ├── platform.ts         # web vs Android: download, gallery or share sheet
     ├── sharedFiles.ts      # Android: photos shared to the app
     └── format.ts           # sizes, limit parsing, file names
 pwa/sw.js                   # service worker template, filled in by the build

@@ -1,4 +1,4 @@
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 
 /** True inside the Android app, false in the browser. */
 export const isNativeApp = (): boolean => Capacitor.isNativePlatform();
@@ -18,14 +18,38 @@ function blobToBase64(blob: Blob): Promise<string> {
   });
 }
 
+interface GalleryPlugin {
+  saveImage(options: { data: string; fileName: string }): Promise<{ uri: string }>;
+}
+
+/** App-local plugin, see GalleryPlugin.java. */
+const Gallery = registerPlugin<GalleryPlugin>('Gallery');
+
 /**
- * Android: `<a download>` does nothing in a WebView, so the result is written
- * to the app cache and handed to the system share sheet, which offers
- * "Save to Files", Photos, mail, messengers and so on.
+ * Android: `<a download>` does nothing in a WebView, so the photo is saved
+ * straight to Pictures/SmallPick, where the Gallery shows it.
+ *
+ * Android 8 and 9 need a storage permission for that, so there the photo goes
+ * to the share sheet instead, which offers "Save to Files" and the like.
+ */
+export async function saveToGallery(blob: Blob, fileName: string): Promise<'saved' | 'shared'> {
+  try {
+    await Gallery.saveImage({ data: await blobToBase64(blob), fileName });
+    return 'saved';
+  } catch (error) {
+    if ((error as { code?: string }).code !== 'UNAVAILABLE') throw error;
+    await shareFile(blob, fileName);
+    return 'shared';
+  }
+}
+
+/**
+ * Android: writes the photo to the app cache and hands it to the system share
+ * sheet (messengers, mail, Drive and so on).
  *
  * The plugins are imported on demand, so the web build never loads them.
  */
-export async function saveOrShare(blob: Blob, fileName: string): Promise<void> {
+export async function shareFile(blob: Blob, fileName: string): Promise<void> {
   const [{ Filesystem, Directory }, { Share }] = await Promise.all([
     import('@capacitor/filesystem'),
     import('@capacitor/share'),

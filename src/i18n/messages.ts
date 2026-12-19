@@ -49,7 +49,10 @@ export interface Messages {
     quality: (quality: number) => string;
     stale: string;
     download: string;
-    saveOrShare: string;
+    saveToGallery: string;
+    share: string;
+    saved: string;
+    saveError: string;
     shareError: string;
     remove: string;
     removeLabel: (name: string) => string;
@@ -120,8 +123,11 @@ const en: Messages = {
     quality: (q) => `quality ${q}`,
     stale: 'Settings have changed — click “Compress” to recalculate.',
     download: 'Download',
-    saveOrShare: 'Save or share',
-    shareError: 'Could not save the file. Try again.',
+    saveToGallery: 'Save to gallery',
+    share: 'Share',
+    saved: 'Saved to your gallery, in the SmallPick album.',
+    saveError: 'Could not save the photo. Try again.',
+    shareError: 'Could not share the photo. Try again.',
     remove: 'Remove',
     removeLabel: (name) => `Remove ${name}`,
   },
@@ -209,8 +215,11 @@ const pl: Messages = {
     quality: (q) => `jakość ${q}`,
     stale: 'Ustawienia się zmieniły — kliknij „Zmniejsz”, aby przeliczyć.',
     download: 'Pobierz',
-    saveOrShare: 'Zapisz lub udostępnij',
-    shareError: 'Nie udało się zapisać pliku. Spróbuj ponownie.',
+    saveToGallery: 'Zapisz w galerii',
+    share: 'Udostępnij',
+    saved: 'Zapisano w galerii, w albumie SmallPick.',
+    saveError: 'Nie udało się zapisać zdjęcia. Spróbuj ponownie.',
+    shareError: 'Nie udało się udostępnić zdjęcia. Spróbuj ponownie.',
     remove: 'Usuń',
     removeLabel: (name) => `Usuń ${name}`,
   },

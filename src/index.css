@@ -599,6 +599,10 @@ img {
   color: var(--warning);
 }
 
+.card__message--ok {
+  color: var(--success);
+}
+
 .card__stale {
   margin: 4px 0 0;
   color: var(--warning);
@@ -756,8 +760,11 @@ img {
     flex-wrap: wrap;
   }
 
+  /* Each button is as wide as its label; a button that does not fit moves to
+     the next line instead of breaking its label. */
   .card__actions .button {
-    flex: 1;
+    flex: 1 1 auto;
+    white-space: nowrap;
   }
 }
 
