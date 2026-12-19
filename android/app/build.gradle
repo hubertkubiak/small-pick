@@ -7,14 +7,27 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// Release signing. The key never lives in the repo: point SMALLPICK_SIGNING at a
+// properties file with storeFile, storePassword, keyAlias and keyPassword.
+// Without it, release builds are left unsigned.
+def signingFile = System.getenv('SMALLPICK_SIGNING') ? file(System.getenv('SMALLPICK_SIGNING')) : null
+def signingProps = new Properties()
+if (signingFile?.exists()) {
+    signingFile.withInputStream { signingProps.load(it) }
+}
+
+// Version from the release tag, e.g. VERSION_NAME=1.2.3 gives versionCode 10203.
+def appVersionName = System.getenv('VERSION_NAME') ?: '1.0.0'
+def appVersionCode = appVersionName.tokenize('.').collect { it as int }.with { (it[0] * 10000) + (it[1] * 100) + it[2] }
+
 android {
     namespace = "io.github.hubertkubiak.smallerisbetter"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "io.github.hubertkubiak.smallerisbetter"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode appVersionCode
+        versionName appVersionName
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -22,8 +35,21 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            if (signingProps.storeFile) {
+                storeFile file(signingProps.storeFile)
+                storePassword signingProps.storePassword
+                keyAlias signingProps.keyAlias
+                keyPassword signingProps.keyPassword
+            }
+        }
+    }
     buildTypes {
         release {
+            if (signingProps.storeFile) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

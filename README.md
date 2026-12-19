@@ -137,7 +137,19 @@ npx cap sync android     # copy it into the Android project
 npx cap open android     # open the project in Android Studio, then press Run
 ```
 
-Every push to `main` also builds a debug APK in GitHub Actions ([`android.yml`](.github/workflows/android.yml)). Download it from the run's *Artifacts* to install on a phone.
+**Download:** the latest signed APK is on the [Releases](https://github.com/hubertkubiak/small-pick/releases/latest) page. Open it on a phone and allow installing from that source.
+
+**Builds** run in GitHub Actions ([`android.yml`](.github/workflows/android.yml)):
+
+- every push to `main` builds a debug APK, available in the run's *Artifacts*;
+- a version tag builds an APK signed with the release key and publishes it as a release:
+
+  ```bash
+  git tag v1.0.0
+  git push origin v1.0.0
+  ```
+
+  The tag sets the version shown on the phone (`1.0.0`). The signing key is never in the repository: the workflow reads it from the `KEYSTORE_BASE64` and `KEYSTORE_PASSWORD` repository secrets. To build a signed APK locally, point `SMALLPICK_SIGNING` at a properties file with `storeFile`, `storePassword`, `keyAlias` and `keyPassword`, then run `./gradlew assembleRelease` in `android/`.
 
 **App icon:** the launcher icon and splash screens are generated from [`public/pinch.svg`](public/pinch.svg). After changing the graphic, run `npm run icons`.
 
