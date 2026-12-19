@@ -5,3 +5,10 @@ dist
 coverage
 .DS_Store
 *.log
+
+# Android Studio / IntelliJ project settings
+.idea/
+
+# Playwright
+test-results/
+playwright-report/

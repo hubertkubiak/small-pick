@@ -15,21 +15,30 @@ interface I18n {
 const LanguageContext = createContext<I18n | null>(null);
 
 /**
- * The language chosen with the EN / PL switch. Otherwise the Android app follows
- * the phone's language and the website starts in English.
+ * The Android app always follows the phone's language and has no switch.
+ * The website uses the language chosen with the EN / PL switch, or English.
  */
 function readInitialLang(): Lang {
+  if (isNativeApp()) return detectLang(navigator.language);
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (isLang(stored)) return stored;
   } catch {
     // Storage blocked, e.g. in some private modes: use the default below.
   }
-  return isNativeApp() ? detectLang(navigator.language) : DEFAULT_LANG;
+  return DEFAULT_LANG;
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>(readInitialLang);
+
+  // Android app: follow the phone when its language changes while the app is open.
+  useEffect(() => {
+    if (!isNativeApp()) return;
+    const follow = () => setLangState(detectLang(navigator.language));
+    window.addEventListener('languagechange', follow);
+    return () => window.removeEventListener('languagechange', follow);
+  }, []);
 
   const value = useMemo<I18n>(() => {
     const t = MESSAGES[lang];

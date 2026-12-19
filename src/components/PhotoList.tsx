@@ -18,7 +18,7 @@ export default function PhotoList({ items, onRemove, onClear }: Props) {
   const after = finished.reduce((sum, item) => sum + (item.result?.blob.size ?? 0), 0);
 
   return (
-    <section className="results" aria-labelledby="results-title">
+    <section id="results" className="results" aria-labelledby="results-title">
       <div className="results__header">
         <div>
           <h2 id="results-title" className="results__title">

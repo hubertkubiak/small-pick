@@ -28,6 +28,7 @@ that fits the limit, at the highest quality that still fits.
 - [Features](#features)
 - [Privacy](#privacy)
 - [How it works](#how-it-works)
+- [Why it is built this way](#why-it-is-built-this-way)
 - [Getting started](#getting-started)
 - [Deploying to GitHub Pages](#deploying-to-github-pages)
 - [Android app](#android-app)
@@ -35,6 +36,7 @@ that fits the limit, at the highest quality that still fits.
 - [Tests](#tests)
 - [Limitations](#limitations)
 - [Credits](#credits)
+- [License](#license)
 
 ## Features
 
@@ -46,8 +48,10 @@ that fits the limit, at the highest quality that still fits.
 | 🖼️ **Many photos at once** | Drag in or pick several files. They are processed one after another so memory does not run out. |
 | ⚖️ **Before and after** | Preview, file size, dimensions and the quality used, e.g. `15.0 MB → 9.7 MB, quality 93`. |
 | ✅ **No needless work** | A photo that already fits the limit is left unchanged and you download the original. |
-| 🌐 **Two languages** | English (default) and Polish. The Android app starts in the phone's language: Polish for Polish, English for anything else. An EN / PL switch sits in the corner and a choice made there is remembered. Numbers and downloaded file names follow the language. |
+| 🌐 **Two languages** | English (default) and Polish. On the website an EN / PL switch sits in the corner and the choice is remembered. The Android app has no switch: it follows the phone's language, Polish for Polish and English for anything else. Numbers and downloaded file names follow the language. |
 | 📱 **Phone and desktop** | Works from 360 px wide, has a dark mode and full keyboard support. Phone photos do not come out rotated. |
+| 📲 **Share to SmallPick** | On Android, select photos in the gallery and tap *Share → SmallPick*: they are compressed straight away with the current limit. |
+| 📴 **Offline and installable** | After the first visit the website works without internet, and the browser can install it like an app (*Install app* or *Add to Home screen*). |
 | 🤖 **Android app** | The same code runs as a native Android app built with Capacitor. Results go to the system share sheet: save to Files or Photos, or send straight to another app. |
 
 Input: **JPEG, PNG, WebP**. Output: always **JPEG**.
@@ -96,6 +100,28 @@ Every recalculation starts from the original, never from a previously compressed
 > [!TIP]
 > The result is sometimes noticeably smaller than the limit. That is expected: JPEG size jumps in steps between quality levels.
 
+## Why it is built this way
+
+**A size limit, not a quality slider.** Forms say "max 5 MB", not "quality 80". So you type the limit and the app works out the quality, instead of you guessing and trying again.
+
+**Binary search for the quality.** A JPEG gets bigger as the quality goes up, so the highest quality that fits can be found by halving the range 50–100 each time: at most 7 encodes instead of up to 51 when trying every value. One encode of a 12-megapixel photo takes a noticeable fraction of a second, so this is the difference between about a second and many. The size is not perfectly monotonic, so the search keeps the best file that actually fitted: the result is always a file that was measured, never an estimate.
+
+**A floor at quality 50, and resizing as an opt-in.** Below 50 JPEG artefacts become obvious. Rather than quietly hand back a blurry photo, the app says it does not fit and offers to reduce the dimensions, which the user switches on knowingly.
+
+**No compression libraries.** Every browser already ships a JPEG encoder behind `canvas.toBlob`. A WebAssembly encoder such as MozJPEG can produce somewhat smaller files, but it means a large extra download and a build step. For "make it fit under the limit" the built-in encoder is good enough, and the app stays small.
+
+**One photo at a time, always from the original.** A decoded 12-megapixel photo takes about 48 MB of memory, so processing twenty in parallel could crash a phone's browser. Every attempt starts from the original file, never from an earlier compressed version, so quality is lost once, not repeatedly.
+
+**No backend.** Photos stay on the device, there is nothing to secure or pay for, and the site is static files on GitHub Pages.
+
+**One codebase for the web and Android.** Capacitor wraps the same build in a native app. The differences live in two small files: [`platform.ts`](src/lib/platform.ts) (download vs share sheet) and [`sharedFiles.ts`](src/lib/sharedFiles.ts) (photos shared to the app).
+
+**Shared photos are not copied over the bridge.** The native plugin passes only `content://` addresses to the web app, which reads them through Capacitor's local server. Sending a 10 MB photo as base64 through the bridge would cost time and memory.
+
+**A hand-written service worker.** The app is a single page with content-hashed files, so about forty lines cover offline use: a small Vite plugin fills in the file list and a version hash at build time. A library such as Workbox would add more than it saves here.
+
+**Texts without an i18n library.** Both languages are typed objects, so TypeScript reports a missing translation at build time.
+
 ## Getting started
 
 Requires [Node.js](https://nodejs.org/) LTS.
@@ -114,12 +140,13 @@ The app starts at the address Vite prints, usually <http://localhost:5173>.
 | `npm run dev` | development server with hot reload |
 | `npm test` | unit tests (Vitest) |
 | `npm run test:watch` | tests in watch mode |
+| `npm run test:e2e` | end-to-end tests (Playwright) against the production build |
 | `npm run build` | type check and production build into `dist/` |
 | `npm run preview` | preview the production build |
 
 ## Deploying to GitHub Pages
 
-On every push to `main`, the [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) workflow installs dependencies, runs the tests, builds the app and publishes `dist/` to GitHub Pages.
+On every push to `main`, the [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) workflow installs dependencies, runs the unit and end-to-end tests, builds the app and publishes `dist/` to GitHub Pages.
 
 One-time setup in the repository: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 
@@ -128,6 +155,8 @@ Vite uses a relative base path (`base: './'`), so the same build works at `https
 ## Android app
 
 The web app is wrapped in a native Android project with [Capacitor](https://capacitorjs.com/). The code is shared: the site on GitHub Pages and the app are built from the same `src/`. The only differences are in [`src/lib/platform.ts`](src/lib/platform.ts): in the app, **Download** becomes **Save or share** and opens the Android share sheet, because a WebView cannot download files.
+
+**Share to SmallPick:** the app appears in Android's share sheet for images. A small native plugin, [`SharedFilesPlugin.java`](android/app/src/main/java/io/github/hubertkubiak/smallerisbetter/SharedFilesPlugin.java), receives the photos and passes them to the web app ([`sharedFiles.ts`](src/lib/sharedFiles.ts)), which compresses them at once. Photos shared while the app is closed are kept until it has started. The app has no language switch: it follows the phone's language.
 
 **Requirements:** Node 24+, JDK 21 and Android Studio 2026.1.4 or newer (Capacitor 9). The app runs on Android 8.0 (API 26) and newer.
 
@@ -175,10 +204,14 @@ src/
     ├── findBestQuality.ts  # pure binary search for quality
     ├── compressImage.ts    # Canvas: decoding, drawing, scaling
     ├── platform.ts         # web vs Android: download or share sheet
+    ├── sharedFiles.ts      # Android: photos shared to the app
     └── format.ts           # sizes, limit parsing, file names
+pwa/sw.js                   # service worker template, filled in by the build
+e2e/                        # Playwright end-to-end tests
+android/                    # native Android project (Capacitor)
 ```
 
-Stack: **Vite + React + TypeScript (strict)**, plain CSS, Vitest. Compression uses only the browser's Canvas API, with no third-party libraries.
+Stack: **Vite + React + TypeScript (strict)**, plain CSS, Vitest, Playwright. Compression uses only the browser's Canvas API, with no third-party libraries.
 
 ## Tests
 
@@ -196,6 +229,18 @@ npm test
 - sizes and photo counts are formatted for the language, including Polish plural forms;
 - changing the limit or an option marks results as outdated, and the result of a removed photo is ignored.
 
+End-to-end tests (Playwright) run against the production build in a real browser:
+
+```bash
+npx playwright install chromium   # once
+npm run test:e2e
+```
+
+- a 3000 × 2000 photo is added with a 1 MB limit, compressed and downloaded; the downloaded file must be a JPEG of at most 1,000,000 bytes, and not needlessly small;
+- after the first visit the browser goes offline and reloads, and the app still opens from the service worker's cache.
+
+Both kinds of tests run in GitHub Actions before every deploy.
+
 ## Limitations
 
 Out of scope for version 1:
@@ -205,10 +250,15 @@ Out of scope for version 1:
 - HEIC support (iPhone photos in this format need to be exported as JPEG first),
 - WebP or AVIF output,
 - cropping, rotating and filters,
-- processing in a Web Worker.
+- processing in a Web Worker,
+- *Share → SmallPick* from other apps on the website (the Web Share Target API); on Android use the app.
 
 Very large images can exceed the browser's canvas size limit. The app then shows a message on that photo and carries on with the rest.
 
 ## Credits
 
 The pinching hand graphic is [🤏 from Noto Emoji](https://github.com/googlefonts/noto-emoji/tree/main/2D/svg) by Google, licensed under the [Apache License 2.0](public/licenses/noto-emoji.txt).
+
+## License
+
+[MIT](LICENSE). The pinching hand graphic keeps its own Apache 2.0 license, see [Credits](#credits).

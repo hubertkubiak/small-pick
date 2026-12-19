@@ -429,6 +429,12 @@ img {
 
 /* ---------- Results ---------- */
 
+.results,
+.card {
+  /* Breathing room above when the app scrolls to newly added photos. */
+  scroll-margin-top: 16px;
+}
+
 .results {
   display: grid;
   gap: 12px;

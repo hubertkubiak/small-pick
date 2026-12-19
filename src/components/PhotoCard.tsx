@@ -19,7 +19,11 @@ export default function PhotoCard({ item, onRemove }: Props) {
     result && item.original && (result.width !== item.original.width || result.height !== item.original.height);
 
   return (
-    <li className={`card card--${status}${item.stale ? ' card--stale' : ''}`} aria-busy={status === 'processing'}>
+    <li
+      id={item.id}
+      className={`card card--${status}${item.stale ? ' card--stale' : ''}`}
+      aria-busy={status === 'processing'}
+    >
       <div className="card__previews">
         <figure className="card__preview">
           <img src={item.previewUrl} alt={t.card.originalAlt(file.name)} />

@@ -6,6 +6,8 @@ import SettingsBar from './components/SettingsBar';
 import { useI18n } from './i18n/LanguageContext';
 import { compressImage, CompressError, type CompressOptions, type CompressOutcome } from './lib/compressImage';
 import { isSupportedImage, limitToBytes, parseLimit } from './lib/format';
+import { isNativeApp } from './lib/platform';
+import { onSharedFiles } from './lib/sharedFiles';
 import { initialState, pendingItems, photosReducer } from './photosReducer';
 import type { Issue, PhotoItem } from './types';
 
@@ -59,11 +61,45 @@ export default function App() {
     };
   }, []);
 
+  // "Share → SmallPick" on Android: add the shared photos and compress them at
+  // once with the current settings. The ref keeps the listener on the latest handler.
+  const handleFilesRef = useRef(handleFiles);
+  handleFilesRef.current = handleFiles;
+  const autoCompressRef = useRef(false);
+  useEffect(
+    () =>
+      onSharedFiles((files) => {
+        autoCompressRef.current = true;
+        handleFilesRef.current(files);
+      }),
+    [],
+  );
+  useEffect(() => {
+    if (!autoCompressRef.current || pendingItems(state.items).length === 0) return;
+    autoCompressRef.current = false;
+    void handleCompress();
+  }, [state.items]); // runs once the shared photos are in the list
+
+  // New photos land below the settings, often off screen on a phone: once they
+  // are rendered, glide to them. The first photo brings the list header along.
+  const scrollTargetRef = useRef<string | null>(null);
+  useEffect(() => {
+    const target = scrollTargetRef.current && document.getElementById(scrollTargetRef.current);
+    scrollTargetRef.current = null;
+    if (!target) return;
+    const { top, bottom } = target.getBoundingClientRect();
+    if (top >= 0 && bottom <= window.innerHeight) return; // already in view
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+  }, [state.items]);
+
   function handleFiles(files: File[]) {
     const supported = files.filter(isSupportedImage);
     setRejected(files.filter((file) => !isSupportedImage(file)).map((file) => file.name));
     if (supported.length > 0) {
-      dispatch({ type: 'add', items: supported.map(createItem) });
+      const items = supported.map(createItem);
+      scrollTargetRef.current = stateRef.current.items.length === 0 ? 'results' : (items[0]?.id ?? null);
+      dispatch({ type: 'add', items });
       setAnnouncement(t.announce.added(i18n.fmt.count(supported.length, t.photos)));
     }
   }
@@ -165,7 +201,8 @@ export default function App() {
   return (
     <div className="app">
       <header className="hero">
-        <LanguageSwitch />
+        {/* The Android app follows the phone's language instead. */}
+        {!isNativeApp() && <LanguageSwitch />}
         <h1 className="hero__title">
           <span className="hero__name">SmallPick</span>
           <span className="hero__emoji" aria-hidden="true">
