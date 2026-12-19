@@ -712,6 +712,11 @@ img {
     padding: 64px 14px 24px;
   }
 
+  /* No language switch in the Android app, so no room is kept for it. */
+  .app--native {
+    padding-top: 20px;
+  }
+
   .lang-switch {
     top: 14px;
     right: 14px;

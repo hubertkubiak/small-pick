@@ -199,7 +199,7 @@ export default function App() {
   }
 
   return (
-    <div className="app">
+    <div className={isNativeApp() ? 'app app--native' : 'app'}>
       <header className="hero">
         {/* The Android app follows the phone's language instead. */}
         {!isNativeApp() && <LanguageSwitch />}
