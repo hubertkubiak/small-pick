@@ -9,13 +9,13 @@
 Got a 15 MB photo and a form that only accepts 10 MB? Type `10` and download a file<br />
 that fits the limit, at the highest quality that still fits.
 
-[![Deploy](https://github.com/hubertkubiak/smallerisbetter/actions/workflows/deploy.yml/badge.svg)](https://github.com/hubertkubiak/smallerisbetter/actions/workflows/deploy.yml)
+[![Deploy](https://github.com/hubertkubiak/small-pick/actions/workflows/deploy.yml/badge.svg)](https://github.com/hubertkubiak/small-pick/actions/workflows/deploy.yml)
 ![React 19](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white)
 ![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)
 ![No compression libraries](https://img.shields.io/badge/compression-no%20libraries-0f7b4f)
 
-### [▶ Open the app](https://hubertkubiak.github.io/smallerisbetter/)
+### [▶ Open the app](https://hubertkubiak.github.io/small-pick/)
 
 <img src="docs/screenshot.jpg" width="720" alt="SmallPick: two photos compressed from 13.0 MB and 8.9 MB to 5 MB or less each" />
 
@@ -127,8 +127,8 @@ Every recalculation starts from the original, never from a previously compressed
 Requires [Node.js](https://nodejs.org/) LTS.
 
 ```bash
-git clone https://github.com/hubertkubiak/smallerisbetter.git
-cd smallerisbetter
+git clone https://github.com/hubertkubiak/small-pick.git
+cd small-pick
 npm install
 npm run dev
 ```
@@ -150,7 +150,7 @@ On every push to `main`, the [`.github/workflows/deploy.yml`](.github/workflows/
 
 One-time setup in the repository: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 
-Vite uses a relative base path (`base: './'`), so the same build works at `https://<user>.github.io/smallerisbetter/`, on a custom domain and on any other static host.
+Vite uses a relative base path (`base: './'`), so the same build works at `https://<user>.github.io/small-pick/`, on a custom domain and on any other static host.
 
 ## Android app
 
@@ -182,7 +182,7 @@ npx cap open android     # open the project in Android Studio, then press Run
 
 **App icon:** the launcher icon and splash screens are generated from [`public/pinch.svg`](public/pinch.svg). After changing the graphic, run `npm run icons`.
 
-**Privacy policy** for Google Play: [`privacy.html`](https://hubertkubiak.github.io/smallerisbetter/privacy.html) (source: [`public/privacy.html`](public/privacy.html)).
+**Privacy policy** for Google Play: [`privacy.html`](https://hubertkubiak.github.io/small-pick/privacy.html) (source: [`public/privacy.html`](public/privacy.html)).
 
 ## Project structure
 
