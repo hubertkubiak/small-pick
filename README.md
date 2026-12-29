@@ -171,14 +171,14 @@ npx cap open android     # open the project in Android Studio, then press Run
 **Builds** run in GitHub Actions ([`android.yml`](.github/workflows/android.yml)):
 
 - every push to `main` builds a debug APK, available in the run's *Artifacts*;
-- a version tag builds an APK signed with the release key and publishes it as a release:
+- a version tag builds an APK (to install directly) and an AAB (the format Google Play takes), both signed with the release key, and publishes them as a release:
 
   ```bash
   git tag v1.0.0
   git push origin v1.0.0
   ```
 
-  The tag sets the version shown on the phone (`1.0.0`). The signing key is never in the repository: the workflow reads it from the `KEYSTORE_BASE64` and `KEYSTORE_PASSWORD` repository secrets. To build a signed APK locally, point `SMALLPICK_SIGNING` at a properties file with `storeFile`, `storePassword`, `keyAlias` and `keyPassword`, then run `./gradlew assembleRelease` in `android/`.
+  The tag sets the version shown on the phone (`1.0.0`). The signing key is never in the repository: the workflow reads it from the `KEYSTORE_BASE64` and `KEYSTORE_PASSWORD` repository secrets. To build them locally, point `SMALLPICK_SIGNING` at a properties file with `storeFile`, `storePassword`, `keyAlias` and `keyPassword`, then run `./gradlew assembleRelease bundleRelease` in `android/`.
 
 **App icon:** the launcher icon and splash screens are generated from [`public/pinch.svg`](public/pinch.svg). After changing the graphic, run `npm run icons`.
 

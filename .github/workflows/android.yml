@@ -2,7 +2,8 @@ name: Android build
 
 # Push to main: builds a debug APK, downloadable from the run's "Artifacts".
 # Push a version tag (git tag v1.2.3 && git push origin v1.2.3): builds an APK
-# signed with the release key and publishes it as a GitHub Release.
+# (to install directly) and an AAB (to upload to Google Play), both signed with
+# the release key, and publishes them as a GitHub Release.
 on:
   push:
     branches: ['main']
@@ -60,7 +61,7 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
 
-      - name: Build signed release APK
+      - name: Build signed release APK and AAB
         if: env.IS_RELEASE == 'true'
         working-directory: android
         env:
@@ -76,14 +77,19 @@ jobs:
             "$RUNNER_TEMP/small-pick.jks" "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" > "$RUNNER_TEMP/signing.properties"
           export SMALLPICK_SIGNING="$RUNNER_TEMP/signing.properties"
           export VERSION_NAME="${GITHUB_REF_NAME#v}"
-          ./gradlew assembleRelease --no-daemon
+          ./gradlew assembleRelease bundleRelease --no-daemon
           # An unsigned build is named app-release-unsigned.apk, so this fails if signing did not happen.
           mv app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/SmallPick-$GITHUB_REF_NAME.apk"
+          # The AAB keeps its name when unsigned, so check its signature instead.
+          jarsigner -verify app/build/outputs/bundle/release/app-release.aab | grep -q 'jar verified' \
+            || { echo "::error::The AAB is not signed."; exit 1; }
+          mv app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/SmallPick-$GITHUB_REF_NAME.aab"
           rm "$RUNNER_TEMP/small-pick.jks" "$RUNNER_TEMP/signing.properties"
       - name: Publish GitHub Release
         if: env.IS_RELEASE == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: >
-          gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP/SmallPick-$GITHUB_REF_NAME.apk"
+          gh release create "$GITHUB_REF_NAME"
+          "$RUNNER_TEMP/SmallPick-$GITHUB_REF_NAME.apk" "$RUNNER_TEMP/SmallPick-$GITHUB_REF_NAME.aab"
           --title "SmallPick $GITHUB_REF_NAME" --generate-notes
